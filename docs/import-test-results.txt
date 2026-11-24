@@ -1,0 +1,1 @@
+PASS: Fresh SQL import restored 12 tables, 12 products, hashed demo login and a working cash checkout.

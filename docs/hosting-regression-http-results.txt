@@ -1,0 +1,34 @@
+PASS HTTP 1: Anonymous API denied
+PASS HTTP 2: Cashier sign-in session
+PASS HTTP 3: Cashier navigation hides management
+PASS HTTP 4: Direct cashier access denied: dashboard
+PASS HTTP 5: Direct cashier access denied: products
+PASS HTTP 6: Direct cashier access denied: categories
+PASS HTTP 7: Direct cashier access denied: inventory
+PASS HTTP 8: Direct cashier access denied: users
+PASS HTTP 9: Direct cashier access denied: settings
+PASS HTTP 10: Direct cashier access denied: returns
+PASS HTTP 11: HTTP CSRF enforcement
+PASS HTTP 12: Other cashier receipt concealed
+PASS HTTP 13: Admin sign-in and management navigation
+PASS HTTP 14: Admin page renders: dashboard
+PASS HTTP 15: Admin page renders: products
+PASS HTTP 16: Admin page renders: categories
+PASS HTTP 17: Admin page renders: inventory
+PASS HTTP 18: Admin page renders: users
+PASS HTTP 19: Admin page renders: settings
+PASS HTTP 20: Admin page renders: shifts
+PASS HTTP 21: Admin page renders: transactions
+PASS HTTP 22: Admin page renders: held
+PASS HTTP 23: Admin page renders: product_edit
+PASS HTTP 24: Admin page renders: category_edit
+PASS HTTP 25: Admin page renders: receipt&id=1
+PASS HTTP 26: Admin page renders: returns&id=1
+PASS HTTP 27: Receipt download is a valid PNG
+PASS HTTP 28: Receipt response has download filename
+PASS HTTP 29: Receipt image enforces ownership
+PASS HTTP 30: Security policy returned
+PASS HTTP 31: Database config outside document root
+PASS HTTP 32: Search input escaped in HTML
+PASS HTTP 33: Logout invalidates authenticated access
+ALL 33 HTTP CHECKS PASSED

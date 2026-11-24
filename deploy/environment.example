@@ -1,0 +1,13 @@
+# Set these in the hosting dashboard. Never put real values in this example.
+APP_ENV=production
+DB_HOST=mysql.example.com
+DB_PORT=3306
+DB_NAME=marto_testing
+DB_USER=marto_app
+DB_PASSWORD=REPLACE_WITH_PRIVATE_VALUE
+# Required CA file trusted by the database provider. System roots are the default.
+DB_SSL_CA=/etc/ssl/certs/ca-certificates.crt
+ALLOW_REGISTRATION=0
+PORT=8080
+# INITIAL_ADMIN_EMAIL / INITIAL_ADMIN_PASSWORD are for one-time CLI setup only.
+# Do not retain initial-admin secrets in the running site's environment.

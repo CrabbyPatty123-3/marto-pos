@@ -1,0 +1,15 @@
+{
+    admin off
+    auto_https off
+    frankenphp
+}
+:{$PORT:8080} {
+    root * /app/public
+    encode gzip
+    header -Server
+    @private not path / /index.php /api.php /receipt-image.php /assets/app.js /assets/style.css /robots.txt
+    route {
+        respond @private "Not found" 404
+        php_server
+    }
+}

@@ -1,0 +1,5 @@
+Options -Indexes
+Require all granted
+<FilesMatch "^(?!(index\.php|api\.php|receipt-image\.php|app\.js|style\.css|robots\.txt)$)">
+    Require all denied
+</FilesMatch>

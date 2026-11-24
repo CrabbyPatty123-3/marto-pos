@@ -1,0 +1,25 @@
+PASS 1: Private path blocked: .env
+PASS 2: Private path blocked: .git/config
+PASS 3: Private path blocked: README.md
+PASS 4: Private path blocked: AGENTS.md
+PASS 5: Private path blocked: docs/13-version-one.md
+PASS 6: Private path blocked: references/WS101-final-project-guide.pdf
+PASS 7: Private path blocked: database/schema.sql
+PASS 8: Private path blocked: scripts/install.php
+PASS 9: Private path blocked: tests/reset.php
+PASS 10: Private path blocked: work/private/app-access.json
+PASS 11: Private path blocked: app/config/database.php
+PASS 12: Private path blocked: config/database.php
+PASS 13: Private path blocked: includes/functions.php
+PASS 14: Private path blocked: storage/logs/php.log
+PASS 15: Private path blocked: outputs/marto-v1-project.zip
+PASS 16: Private path blocked: ../config/database.php
+PASS 17: Old admin password cannot authenticate
+PASS 18: Private test credential authenticates
+PASS 19: Search indexing discouraged (not an access control)
+PASS 20: Authenticated responses cannot be cached
+PASS 21: PHP version header suppressed
+PASS 22: Session cookie HttpOnly
+PASS 23: Second PHP process reads shared MySQL login session
+PASS 24: Previously logged-in browser rejected after password change
+ALL 24 HOSTING HTTP CHECKS PASSED

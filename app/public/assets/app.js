@@ -1,0 +1,192 @@
+'use strict';
+const $ = selector => document.querySelector(selector);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const peso = cents => new Intl.NumberFormat('en-PH', {style:'currency',currency:'PHP'}).format(Number(cents)/100);
+const svg = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+const closeIcon = svg('m6 6 12 12 M6 18 18 6');
+const downloadIcon = svg('M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5');
+let state = null, busy = false, category = '', search = '', paymentMethod = 'Cash';
+let cash = '', discount = '0', reference = '', confirmed = false, provider = 'GCash';
+let currentReceipt = null, returnFocus = null, toastTimer;
+
+function toast(message) {
+  $('#toast').textContent = message;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 5500);
+}
+
+function parseAmount(value) {
+  if (!/^\d{1,8}(\.\d{1,2})?$/.test(value.trim())) return null;
+  const [whole, fraction=''] = value.trim().split('.');
+  const amount = Number(whole)*100 + Number(fraction.padEnd(2,'0'));
+  return amount <= 1000000000 ? amount : null;
+}
+
+async function request(url, data) {
+  const response = await fetch(url, data ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)} : {});
+  let result;
+  try { result = await response.json(); } catch { throw new Error('The local service did not respond. Check that PHP and MySQL are running.'); }
+  if (!result.ok) throw new Error(result.error || 'The request could not be completed.');
+  return result;
+}
+
+function art(p) {
+  const color = /^#[0-9a-f]{6}$/i.test(p.art_color) ? p.art_color : '#84975D';
+  const kind = p.art_kind;
+  let shape;
+  if (kind==='can') shape=`<rect x="30" y="15" width="40" height="72" rx="9" fill="${color}"/><ellipse cx="50" cy="16" rx="19" ry="4" fill="#D4D3C7"/><path d="M33 29q17 12 34 0M33 69q17-12 34 0" stroke="#f2e6cf" stroke-width="3" fill="none"/>`;
+  else if (kind==='bottle') shape=`<rect x="42" y="7" width="16" height="9" rx="2" fill="${color}"/><path d="M42 16h16v9q0 6 9 14v44q0 7-7 7H40q-7 0-7-7V39q9-8 9-14Z" fill="#C3D4C8"/><path d="M37 40v41" stroke="#EEF1E8" stroke-width="3"/><rect x="33" y="43" width="34" height="27" fill="${color}"/>`;
+  else if (kind==='tin') shape=`<rect x="19" y="34" width="62" height="43" rx="4" fill="${color}"/><ellipse cx="50" cy="34" rx="31" ry="7" fill="#D1D2C7"/><ellipse cx="50" cy="34" rx="24" ry="4" fill="none" stroke="#A0AAA0"/>`;
+  else if (kind==='bag') shape=`<path d="M24 12h52l-4 13 7 61H21l7-61Z" fill="${color}"/><path d="M24 16h52M22 82h56" stroke="#FFF" opacity=".3" stroke-width="3"/><ellipse cx="50" cy="58" rx="20" ry="16" fill="#F1D69C"/><path d="m40 61 8-13 12 12-8 8Z" fill="#C99645"/>`;
+  else if (kind==='bread') shape=`<path d="m36 9 28 0-6 14 15 15 5 48H22l5-48 15-15Z" fill="#DFD0AD"/><path d="M32 37q18-18 36 0v32H32Z" fill="#B99162"/><path d="M22 56h56v23H22Z" fill="${color}"/>`;
+  else shape=`<path d="m15 40 10-10h55l6 38-11 10H20Z" fill="${color}"/><path d="m15 40 60 0 11-10M75 40v38" fill="none" stroke="#F2F0E9" opacity=".4"/>`;
+  const y=kind==='bread'?69:kind==='bag'?38:57;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}<text x="50" y="${y}" fill="#FFFBEE" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="8">${esc(p.art_label)}</text></svg>`;
+}
+
+function filteredProducts() {
+  return state.products.filter(p=>(!category || p.category===category) && `${p.name} ${p.sku} ${p.unit_label}`.toLowerCase().includes(search.toLowerCase()));
+}
+
+function focusKey() {
+  const element=document.activeElement;
+  if (element?.id) return '#'+CSS.escape(element.id);
+  if (element?.dataset.add) return `[data-add="${element.dataset.add}"]`;
+  if (element?.dataset.product && element?.dataset.operation) return `[data-product="${element.dataset.product}"][data-operation="${element.dataset.operation}"]`;
+  return null;
+}
+
+function renderProducts() {
+  const focused=focusKey(), products=filteredProducts();
+  $('#results-count').textContent=`${products.length} ${products.length===1?'product':'products'}${search?' found':' in the catalog'}`;
+  $('#products').innerHTML=products.length?products.map(p=>{
+    const quantity=state.basket.items.find(i=>i.id===Number(p.id))?.qty || 0;
+    return `<button type="button" class="product" data-add="${p.id}" ${!Number(p.stock_qty)||busy?'disabled':''} aria-label="Add ${esc(p.name)}, ${peso(p.price_cents)}, ${p.stock_qty} available"><span class="product-art">${art(p)}${quantity?`<span class="in-cart">${quantity}</span>`:''}</span><span class="product-info"><span class="product-name">${esc(p.name)}</span><span class="product-size">${esc(p.unit_label)}</span><span class="product-bottom"><span class="price">${peso(p.price_cents)}</span>${Number(p.stock_qty)?'<span class="add-circle">+</span>':'<small>Sold out</small>'}</span></span></button>`;
+  }).join(''):'<div class="empty full-grid">No matching products.<br>Try another name or SKU.</div>';
+  if(focused)$(focused)?.focus({preventScroll:true});
+}
+
+function totals() {
+  const subtotal=state.basket.items.reduce((sum,i)=>sum+i.qty*i.price,0);
+  const reduction=parseAmount(discount);
+  return {subtotal,discount:reduction,total:subtotal-(reduction??0)};
+}
+
+function renderPayment() {
+  const t=totals();
+  $('#payment').innerHTML=`<div class="summary-row"><span>Subtotal</span><span class="mono">${peso(t.subtotal)}</span></div>${state.user.role==='admin'?`<label class="discount-field">Admin discount (₱)<input id="discount" inputmode="decimal" value="${esc(discount)}" aria-label="Admin discount in pesos"></label>`:''}<div class="total-row"><span>Total due</span><span class="mono" id="total-value">${peso(t.total)}</span></div><div class="payment-tabs" role="group" aria-label="Payment method"><button type="button" data-method="Cash" class="${paymentMethod==='Cash'?'active':''}" aria-pressed="${paymentMethod==='Cash'}">${svg('M2 5h20v14H2z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8')}Cash</button><button type="button" data-method="Online" class="${paymentMethod==='Online'?'active':''}" aria-pressed="${paymentMethod==='Online'}">${svg('M7 2h10v20H7z M10 18h4')}Online</button></div>${paymentMethod==='Cash'?`<label class="field-label" for="cash">Cash received</label><div class="cash-input"><span>₱</span><input id="cash" inputmode="decimal" value="${esc(cash)}" autocomplete="off" aria-describedby="change"></div><div class="cash-presets"><button type="button" data-cash="exact">Exact</button>${[100,200,500,1000].map(n=>`<button type="button" data-cash="${n}">₱${n.toLocaleString()}</button>`).join('')}</div><div id="change" class="change-row" aria-live="polite"></div>`:`<div class="online-form"><label><span class="field-label">Payment service</span><select id="provider"><option ${provider==='GCash'?'selected':''}>GCash</option><option ${provider==='Maya'?'selected':''}>Maya</option></select></label><label><span class="field-label">Reference number</span><input id="reference" type="text" maxlength="60" value="${esc(reference)}" placeholder="Enter payment reference"></label><label class="check-label"><input id="confirmed" type="checkbox" ${confirmed?'checked':''}> I checked the payment externally</label><p class="online-note">Recording only. This app does not process or verify a transfer.</p></div>`}<div class="checkout-actions"><button type="button" class="secondary" id="hold-sale" ${!state.basket.items.length||busy?'disabled':''}>Ⅱ Hold</button><button type="button" class="primary" id="complete-sale">Complete sale ${svg('m5 12 4 4L19 6')}</button></div><div class="checkout-foot"><kbd>F4</kbd> Hold &nbsp; <kbd>F8</kbd> Complete &nbsp; <button class="text-btn" type="button" data-help>Shortcuts</button></div>`;
+  updatePayment();
+}
+
+function updatePayment() {
+  if(!state)return;
+  const t=totals(), amount=parseAmount(cash), hasItems=state.basket.items.length>0;
+  const invalidItems=state.basket.items.some(i=>!i.available||i.qty>i.stock||i.price!==i.quoted_price);
+  $('#total-value').textContent=peso(t.total);
+  if($('#change'))$('#change').innerHTML=amount===null?'<span>Enter cash to calculate change</span>':`<span>${amount<t.total?'Amount remaining':'Change to return'}</span><strong>${peso(Math.abs(amount-t.total))}</strong>`;
+  const paymentValid=paymentMethod==='Cash'?amount!==null&&amount>=t.total:reference.trim().length>0&&confirmed;
+  $('#complete-sale').disabled=busy||!hasItems||!state.shift||invalidItems||!paymentValid||t.discount===null||t.discount>=t.subtotal||t.total<=0;
+}
+
+function render() {
+  const focused=focusKey();
+  const categories=[...new Set(state.products.map(p=>p.category))];
+  if(category&&!categories.includes(category))category='';
+  $('#categories').innerHTML=['',...categories].map(c=>`<button type="button" class="chip ${category===c?'active':''}" data-category="${esc(c)}" aria-pressed="${category===c}">${esc(c||'All products')}</button>`).join('');
+  renderProducts();
+  $('#cart-count').textContent=`${state.basket.items.reduce((n,i)=>n+i.qty,0)} ITEMS`;
+  $('#shift-status').innerHTML=state.shift?'<span class="shift-caption">Shift open · Basket saved automatically</span>':'<a class="shift-callout" href="index.php?page=shifts">Open your shift to complete sales</a>';
+  const changed=state.basket.items.some(i=>i.price!==i.quoted_price);
+  $('#cart').innerHTML=(changed?'<div class="alert compact">Prices changed. <button type="button" class="text-btn" data-review-prices>Use displayed prices</button></div>':'')+(state.basket.items.length?state.basket.items.map(i=>`<div class="cart-item"><div><div class="cart-item-name">${esc(i.name)}</div><div class="cart-item-size">${esc(i.unit)} · ${peso(i.price)}</div>${!i.available||i.qty>i.stock?'<small class="error-text">Unavailable quantity — adjust this item</small>':''}<div class="quantity"><button type="button" data-product="${i.id}" data-operation="decrease" aria-label="Decrease ${esc(i.name)}" ${busy?'disabled':''}>−</button><span>${i.qty}</span><button type="button" data-product="${i.id}" data-operation="add" aria-label="Increase ${esc(i.name)}" ${busy?'disabled':''}>+</button></div></div><div class="cart-item-right"><span class="mono">${peso(i.price*i.qty)}</span><button type="button" class="remove" data-product="${i.id}" data-operation="remove" aria-label="Remove ${esc(i.name)}" ${busy?'disabled':''}>${closeIcon}</button></div></div>`).join(''):'<div class="empty">Ready for the next customer.<br>Add a product to start.</div>');
+  renderPayment();
+  if(focused)$(focused)?.focus({preventScroll:true});
+}
+
+async function loadState() {
+  try {state=await request('api.php');render();} catch(error){$('#cart').innerHTML=`<div class="empty">${esc(error.message)}<br><button type="button" class="secondary" data-reload>Reload saved basket</button></div>`;toast(error.message);}
+}
+
+async function mutate(action, extra={}) {
+  if(busy||!state)return;
+  busy=true;render();
+  try {
+    const result=await request('api.php',{action,csrf:state.csrf,basket_id:state.basket.id,version:state.basket.version,token:state.basket.token,...extra});
+    state=result;
+    if(action==='checkout'||action==='hold'){cash='';reference='';confirmed=false;discount='0';}
+    if(action==='hold')toast('Sale held. Ready for the next customer.');
+    if(result.receipt)showReceipt(result.receipt,true);
+  } catch(error) {toast(error.message);}
+  finally {busy=false;render();}
+}
+
+function showModal(title,content,tools='') {
+  returnFocus=document.activeElement;
+  $('#modal').innerHTML=`<div class="modal-head"><h2 id="modal-title">${esc(title)}</h2><div class="modal-tools">${tools}<button type="button" class="icon-button" data-close aria-label="Close dialog">${closeIcon}</button></div></div>${content}`;
+  if(!$('#modal').open)$('#modal').showModal();
+}
+
+function closeModal() {$('#modal').close();if(returnFocus?.isConnected)returnFocus.focus();}
+
+function receiptMarkup(s) {
+  return `<article class="receipt"><div class="receipt-brand">${esc(s.store_snapshot)}</div><div class="receipt-center">${esc(s.address_snapshot)}<br>DEMO SALES RECORD · NOT AN OFFICIAL INVOICE</div><div class="receipt-rule"></div><div>${esc(s.number)} · ${esc(s.local_date)}<br>Cashier: ${esc(s.cashier_snapshot)}</div><div class="receipt-rule"></div>${s.items.map(i=>`<div class="receipt-line"><span>${esc(i.name_snapshot)}<br><small>${i.quantity} × ${peso(i.unit_price_cents)}${Number(i.discount_cents)?`<br>Discount ${peso(i.discount_cents)}`:''}</small></span><span>${peso(i.line_total_cents)}</span></div>`).join('')}<div class="receipt-rule"></div><div class="receipt-line"><span>Subtotal</span><span>${peso(s.subtotal_cents)}</span></div>${Number(s.discount_cents)?`<div class="receipt-line"><span>Discount</span><span>−${peso(s.discount_cents)}</span></div>`:''}<div class="receipt-line receipt-total"><span>TOTAL</span><span>${peso(s.total_cents)}</span></div><div class="receipt-line"><span>${esc(s.method)}</span><span>${peso(s.tendered_cents)}</span></div>${s.method==='Cash'?`<div class="receipt-line"><span>Change</span><span>${peso(s.change_cents)}</span></div>`:`<p>Reference: ${esc(s.reference)}</p>`}${s.returns.length?`<div class="receipt-rule"></div><strong>Recorded refunds</strong>${s.returns.map(r=>`<div class="receipt-line"><span>${r.quantity} × ${esc(r.name_snapshot)}<br><small>${esc(r.item_condition)}</small></span><span>${peso(r.refund_cents)}</span></div>`).join('')}`:''}<div class="receipt-rule"></div><div class="receipt-center">Good things, every day.<br>Thank you for dropping by.</div></article>`;
+}
+
+function showReceipt(receipt,completed=false) {
+  currentReceipt=receipt;
+  showModal(completed?'Sale complete':'Receipt preview',receiptMarkup(receipt)+`<p class="notice">Saved in transaction history. <a href="index.php?page=receipt&id=${receipt.id}">Open receipt details</a></p>`,`<button type="button" class="icon-button" data-print aria-label="Print receipt">${svg('M6 9V3h12v6 M6 18H3V9h18v9h-3 M6 14h12v7H6z')}</button><button type="button" class="icon-button" data-download="${receipt.id}" aria-label="Download receipt as image">${downloadIcon}</button>`);
+}
+
+async function openReceipt(id) {try{const r=await request(`api.php?receipt=${encodeURIComponent(id)}`);showReceipt(r.receipt);}catch(error){toast(error.message);}}
+
+function downloadReceipt(id) {
+  // A regular authenticated response also works in browsers that block blob downloads.
+  const link=document.createElement('a');
+  link.href='receipt-image.php?id='+encodeURIComponent(id);
+  link.download='receipt.png';
+  document.body.append(link);link.click();link.remove();
+}
+
+document.addEventListener('click',event=>{
+  const receiptLink=event.target.closest('[data-receipt]');if(receiptLink){event.preventDefault();openReceipt(receiptLink.dataset.receipt);return;}
+  const button=event.target.closest('button');if(!button||button.disabled)return;
+  if(button.hasAttribute('data-close'))return closeModal();
+  if(button.hasAttribute('data-print'))return window.print();
+  if(button.dataset.download)return downloadReceipt(button.dataset.download);
+  if(button.hasAttribute('data-reload'))return loadState();
+  if(button.hasAttribute('data-help'))return showModal('A few handy shortcuts','<div class="shortcut-list"><span>Search products</span><kbd>F2 or /</kbd><span>Add first available result</span><kbd>Enter in search</kbd><span>Hold sale</span><kbd>F4</kbd><span>Focus cash received</span><kbd>F6</kbd><span>Complete valid sale</span><kbd>F8</kbd><span>Close dialog</span><kbd>Esc</kbd></div><p class="notice">Some keyboards require Fn. Your basket is saved after each change. All completed sales are checked and stored by the server.</p>');
+  if(!state)return;
+  if(button.hasAttribute('data-category')){category=button.dataset.category;render();return;}
+  if(button.dataset.add)return mutate('basket',{operation:'add',product_id:Number(button.dataset.add)});
+  if(button.dataset.product)return mutate('basket',{operation:button.dataset.operation,product_id:Number(button.dataset.product)});
+  if(button.hasAttribute('data-review-prices'))return mutate('basket',{operation:'review_prices'});
+  if(button.dataset.method){paymentMethod=button.dataset.method;renderPayment();$(`[data-method="${paymentMethod}"]`).focus();return;}
+  if(button.dataset.cash){cash=button.dataset.cash==='exact'?(Math.max(0,totals().total)/100).toFixed(2):button.dataset.cash;$('#cash').value=cash;updatePayment();return;}
+  if(button.id==='hold-sale')return mutate('hold');
+  if(button.id==='complete-sale')return mutate('checkout',{method:paymentMethod==='Cash'?'Cash':provider,cash,discount,reference,confirmed});
+  if(button.id==='clear-cart'&&state.basket.items.length)return showModal('Clear this basket?','<p class="modal-copy">Remove the items in your current basket? Completed and held sales remain saved.</p><div class="modal-actions"><button type="button" class="secondary" data-close>Keep working</button><button type="button" class="primary" data-confirm-clear>Clear basket</button></div>');
+  if(button.hasAttribute('data-confirm-clear')){closeModal();return mutate('basket',{operation:'clear'});}
+});
+
+document.addEventListener('input',event=>{
+  if(event.target.id==='search'){search=event.target.value;renderProducts();}
+  if(event.target.id==='cash'){cash=event.target.value;updatePayment();}
+  if(event.target.id==='discount'){discount=event.target.value;updatePayment();}
+  if(event.target.id==='reference'){reference=event.target.value;updatePayment();}
+});
+document.addEventListener('change',event=>{
+  if(event.target.id==='confirmed'){confirmed=event.target.checked;updatePayment();}
+  if(event.target.id==='provider'){provider=event.target.value;updatePayment();}
+});
+document.addEventListener('keydown',event=>{
+  if(!state||$('#modal').open||event.metaKey||event.ctrlKey||event.altKey)return;
+  const typing=['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName);
+  if(event.key==='F2'||(event.key==='/'&&!typing)){event.preventDefault();$('#search').focus();$('#search').select();}
+  else if(event.key==='Enter'&&event.target.id==='search'){event.preventDefault();const p=filteredProducts().find(p=>Number(p.stock_qty)>0);if(p)mutate('basket',{operation:'add',product_id:Number(p.id)});}
+  else if(event.key==='F4'){event.preventDefault();$('#hold-sale')?.click();}
+  else if(event.key==='F6'){event.preventDefault();paymentMethod='Cash';renderPayment();$('#cash').focus();$('#cash').select();}
+  else if(event.key==='F8'){event.preventDefault();if($('#complete-sale').disabled)toast('Open a shift, review your basket and enter a valid payment first.');else $('#complete-sale').click();}
+  else if(event.key==='?'&&!typing){event.preventDefault();$('[data-help]')?.click();}
+});
+$('#modal')?.addEventListener('click',event=>{if(event.target===$('#modal')){const r=$('#modal').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeModal();}});
+if(document.body.dataset.page==='pos')loadState();

@@ -1,0 +1,83 @@
+# V1 verification record
+
+> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+
+Executed **24 November 2026**, Asia/Manila, on macOS with PHP **8.2.4** and actual MySQL **9.5.0**. This record reports observed results, not teacher approval or production certification.
+
+## Automated checks
+
+- **44 database checks passed:** [complete output](database-test-results.txt), implemented in `tests/integration.php`.
+- **33 HTTP checks passed:** [complete output](http-test-results.txt), implemented in `tests/http_checks.py`.
+- **Fresh SQL import passed:** [output](import-test-results.txt). It restored 12 tables and 12 products, verified the hashed demo login, opened a shift and completed a cash checkout in the isolated test database.
+- PHP syntax checks passed for application, installer and test PHP files. JavaScript syntax check passed.
+
+The database suite resets only `marto_test`. The review database `marto_v1` is separate. The failure test temporarily adds a constraint rejecting payment inserts, verifies that the already-written sale/item/stock changes all roll back, and removes the constraint in `finally`.
+
+## Documented case evidence
+
+The inputs and assertions are executable in the linked test source. “Pass” below means the recorded assertion or observed browser result succeeded.
+
+| Case | Steps / input | Expected and observed result | Evidence | Result |
+| --- | --- | --- | --- | --- |
+| V01 | Parse `12.05`, `-1`, `2.001` | 1205 centavos; negative and fractional-cent values rejected | DB 1–3 | Pass |
+| V02 | Quantity `1.5` | Whole-number validation rejects it | DB 4 | Pass |
+| V03 | Escape `<script>` | HTML metacharacters encoded | DB 5; HTTP 32 | Pass |
+| V04 | Cashier requests administrator operation/page | Denied in PHP; management navigation hidden | DB 6; HTTP 3–10 | Pass |
+| V05 | Mutation with wrong CSRF token | Rejected, HTTP 419 | DB 7; HTTP 11 | Pass |
+| V06 | Register with forged Admin/active fields | Pending cashier created; hash verifies; no elevation | DB 8–9 | Pass |
+| V07 | Repeat registration email | Duplicate rejected | DB 10 | Pass |
+| V08 | SQL-like email string | No matching user or bypass | DB 11 | Pass |
+| V09 | Create, read, rename category | Updated name stored | DB 12 | Pass |
+| V10 | Create, read, update product price | 102 centavos stored | DB 13 | Pass |
+| V11 | Delete unused product/category | Both physically removed; referenced category rejected | DB 14–15 | Pass |
+| V12 | Deduct stock below zero, then add one | Invalid deduction rejected; addition stored | DB 16–17 | Pass |
+| V13 | Delete product with history | Rejected, history preserved | DB 18 | Pass |
+| V14 | Checkout without shift; open duplicate shift | Both invalid operations rejected | DB 19–20 | Pass |
+| V15 | Underpay ₱35 item with ₱1; cashier submits discount | Both rejected | DB 21–22 | Pass |
+| V16 | Force payment insert to fail midway | No sale saved or stock deducted | DB 23 | Pass |
+| V17 | ₱35 item with ₱100 tender and forged client price | Server charges ₱35, change ₱65; stock minus one | DB 24–25; browser receipt #1 | Pass |
+| V18 | Retry successful checkout token | Same receipt; no duplicate sale or stock deduction | DB 26 | Pass |
+| V19 | ₱500 opening cash + ₱35 cash sale | Expected drawer ₱535, independent of tender | DB 27 | Pass |
+| V20 | Hold and resume basket; another operator tries it | Basket restored for owner; other operator rejected | DB 28–29; browser hold #2 | Pass |
+| V21 | Use stale basket version; change catalog price | Edit rejected; price review required | DB 30–31 | Pass |
+| V22 | GCash without confirmation, then valid reference | First rejected; second recorded without cash increase | DB 32–33; browser receipt #2 | Pass |
+| V23 | Read another operator's receipt/download | Concealed with 404 | DB 34; HTTP 12, 29 | Pass |
+| V24 | Edit catalog and store after sale | Original receipt snapshots retained | DB 35 | Pass |
+| V25 | Return resalable item; repeat token; damaged remainder | Resalable stock added once; damaged adds none | DB 36–37 | Pass |
+| V26 | Partial refund of 3 items with ₱0.01 discount | Total refunds exactly ₱26.99 | DB 38 | Pass |
+| V27 | Return more than sold; cashier return attempt | Rejected | DB 39–40 | Pass |
+| V28 | Cash refund and shift close | Correct current-shift refund deduction; -₱5 variance saved | DB 41–42 | Pass |
+| V29 | Deplete stock after adding basket | Checkout rejects insufficient stock | DB 43 | Pass |
+| V30 | Download receipt PNG | Valid PNG bytes, attachment filename and ownership enforcement | HTTP 27–29; downloaded file visually inspected | Pass |
+| V31 | Log in both roles; logout; anonymous API | Correct role/session behavior; logged-out API denied | HTTP 1–2, 13, 33 | Pass |
+| V32 | Open all management/forms/history screens | HTTP 200 and correct app pages | HTTP 14–26 | Pass |
+| V33 | Request private config by web path | 404, outside document root | HTTP 31 | Pass |
+| V34 | Import clean SQL then perform checkout | Sample data and authenticated account hash restored; sale works | Import report | Pass |
+
+## Browser evidence
+
+- Logged in as Admin, opened a ₱500 shift, completed a ₱35 cash sale with ₱100 tender and ₱65 change.
+- Held Piattos, resumed it and completed a ₱30 GCash sale with reference `DEMO-GCASH-0001` and external-payment confirmation.
+- Reopened receipt #1 from transaction history after restarting local services. Its PHP-generated PNG downloaded to `marto-MT-000001.png`; the saved file was opened and visually checked. Download and close controls are adjacent in the receipt modal.
+- The unfinished Lucky Me!/Summit basket survived page reload and the local service restart.
+- Desktop review at **1440 × 1000** and narrow review at **390 × 844**. Page scroll width equaled viewport width at both tested sizes. On narrow screens checkout stacks below the catalog. Phone navigation scrolls horizontally within its own bar.
+- F2 focused the product search field. Native dialog, search, payment and hold controls were exercised. This is not an exhaustive accessibility audit.
+- phpMyAdmin cookie login succeeded and showed **MySQL Community Server 9.5.0**, TCP/IP, `marto_app@localhost`, PHP 8.2.4 and phpMyAdmin 5.2.1. Optional phpMyAdmin configuration storage remains uninstalled.
+
+Screenshots: [desktop](assets/v1-desktop.jpg), [phone](assets/v1-mobile.jpg), [downloaded receipt](assets/v1-receipt.png).
+
+## Fixed during verification
+
+- Corrected a quoted SQL string in the team view caught by PHP lint.
+- Prevented partial page output from appearing twice after rendering errors.
+- Preserved password whitespace and enforced the hashing byte-length limit.
+- Serialized cashier disable checks with shift opening to avoid disabling an account that just opened a shift.
+- Replaced browser blob receipt export after the in-app browser failed to download it. PHP now streams the PNG directly, with role/ownership checks.
+- Corrected the narrow header so a long store name truncates instead of wrapping across the header.
+- Completed the interrupted phpMyAdmin connection configuration; protected original cache files were not needed or changed.
+
+## Remaining scope and limits
+
+Physical printing, real GCash/Maya transfers, Windows/Apache deployment, a separate PHP distribution, full offline network-disconnection testing, high-load multi-register races, exhaustive keyboard/screen-reader checks and instructor acceptance were **not** executed. There are no remote assets required by the POS source, but that code inspection is distinct from an actual disconnected-network test.
+
+Split tender, completed-sale voids, cash-in/out and password recovery remain deferred. No automatic claim is made that all older T01–T43 cases passed. The manuscript, student/team metadata and final classroom presentation remain student work. PHP's built-in server and shared demo credentials are suitable only for this local school review.

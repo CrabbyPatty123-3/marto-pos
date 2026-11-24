@@ -1,0 +1,46 @@
+Installed 12 sample products, four categories and two demo accounts. No sales were fabricated.
+PASS 1: Exact decimal-to-centavo parsing
+PASS 2: Negative money rejected
+PASS 3: Fractional centavos rejected
+PASS 4: Noninteger quantity rejected
+PASS 5: HTML output escaped
+PASS 6: Cashier denied administrator action
+PASS 7: CSRF rejected
+PASS 8: Registration cannot elevate role or self-approve
+PASS 9: Passwords stored as hashes
+PASS 10: Duplicate registration rejected
+PASS 11: Prepared query treats injection as data
+PASS 12: Category create/read/update
+PASS 13: Product create/read/update
+PASS 14: Category with products cannot be deleted
+PASS 15: Unused product/category actual deletion
+PASS 16: Negative stock adjustment blocked
+PASS 17: Stock adjustment recorded
+PASS 18: Product with stock/history cannot be deleted
+PASS 19: Checkout requires open shift
+PASS 20: Duplicate open shift blocked
+PASS 21: Underpayment rejected
+PASS 22: Forged cashier discount rejected
+PASS 23: Injected mid-sale failure rolls back sale, stock and payment
+PASS 24: Cash sale uses server price and correct change
+PASS 25: Checkout deducts stock once
+PASS 26: Repeated checkout is idempotent
+PASS 27: Drawer uses cash kept, not tender
+PASS 28: Hold and resume restore saved basket
+PASS 29: Other operator cannot resume basket
+PASS 30: Stale basket version rejected
+PASS 31: Changed price requires review
+PASS 32: Online payment needs confirmation
+PASS 33: Manual online reference saved; cash drawer unchanged
+PASS 34: Cashier cannot read another operator receipt
+PASS 35: Receipt snapshots survive catalog and store edits
+PASS 36: Resalable return restores stock once despite retry
+PASS 37: Damaged return does not restore stock
+PASS 38: Partial discounted refunds sum to original net total
+PASS 39: Return beyond sold quantity rejected
+PASS 40: Cashier cannot return items
+PASS 41: Cash refunds reduce current refunding shift
+PASS 42: Shift close saves expected, counted and variance
+PASS 43: Stock rechecked at checkout
+PASS 44: Discount allocation preserves centavos
+ALL 44 CHECKS PASSED — MySQL 9.5.0 / PHP 8.2.4

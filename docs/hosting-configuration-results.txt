@@ -1,0 +1,15 @@
+PASS 1: Legacy shared credentials denied
+PASS 2: Partial environment cannot fall back to local secrets
+PASS 3: Production missing database environment fails closed
+PASS 4: Production cookies Secure regardless of proxy headers
+PASS 5: Hosted registration disabled by default
+PASS 6: Explicit hosted registration opt-in
+PASS 7: Production rejects test database override
+PASS 8: Missing TLS CA fails closed
+PASS 9: Connection host cannot inject DSN options
+PASS 10: Production root database user rejected
+PASS 11: Vercel cannot silently run local mode
+PASS 12: Logs retain reference but redact exception payload
+PASS 13: Password fingerprint authenticates current session
+PASS 14: Password rotation invalidates existing authenticated session
+ALL 14 HOSTING CHECKS PASSED

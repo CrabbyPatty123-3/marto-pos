@@ -1,0 +1,2 @@
+# Fail closed if someone mistakenly serves the entire project with Apache.
+Require all denied
