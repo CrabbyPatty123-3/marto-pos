@@ -181,3 +181,10 @@ INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`re
 INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('10','10','1','8','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
 INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('11','11','1','15','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
 COMMIT;
+
+-- Optional photos, saved atomically with product edits. Existing products remain blank.
+CREATE TABLE IF NOT EXISTS product_photos (
+ product_id INT UNSIGNED PRIMARY KEY,
+ image_data MEDIUMBLOB NOT NULL,
+ FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

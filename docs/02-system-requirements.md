@@ -1,6 +1,6 @@
 # System requirements
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
@@ -72,7 +72,7 @@ Proposed product fields: name, unique SKU, category, unit label, selling price, 
 
 Do not expand scope solely to resemble a commercial POS. Finish the instructor checklist and confirmed core workflows first.
 
-## Hosted testing preparation (user-authorized)
+## Hosted testing preparation (deferred as of 27 November 2026)
 
 HOST-01: Publish only runtime application files; keep the knowledge base, database exports, maintenance scripts and credentials outside the website deployment.
 
@@ -81,3 +81,11 @@ HOST-02: No active shared demo passwords; private initial admin credentials and 
 HOST-03: Environment-only hosted database secrets, verified MySQL TLS and persistent server-side sessions. Hosted registration defaults off.
 
 HOST-04: Keep local operation and historical sale records intact. A separate hosted sample database is required before external testing.
+
+## Current delivery scope — 27 November 2026
+
+User selected local-only use for the school project, with no paid hosting. Keep PHP, actual MySQL, phpMyAdmin and private credentials on the prepared computer. No public deployment, external database or automatic cloud synchronization is required. Existing hosting safeguards remain available for a separately authorized future deployment.
+
+## Product photos — confirmed 28 November 2026
+
+CAT-03: Only Admin can manually upload, replace or remove an optional product photo. No photo means a blank picture area: no generated package illustration or automatic lookup. Photos persist in local MySQL. Accept JPG/PNG up to 2 MB; PHP validates and resizes them. User authorized removing local sample products and test transactions while preserving accounts. Categories and store settings are retained.

@@ -2,6 +2,8 @@
 
 Built 24 November 2026 (Asia/Manila). This is the current implementation record. Earlier proposal sections remain useful design history; this document resolves the defaults used in v1. The instructor PDF is assignment source material, not an instruction to change the computer.
 
+> **Current plan — 27 November 2026:** Local operation is selected. Start with [Local quick start](17-local-quick-start.md). Cloud hosting is deferred. The original verification and review-data descriptions below are dated baseline evidence.
+
 ## Open the prepared local app
 
 Open **http://127.0.0.1:8000**. On this Mac, double-click **Start marto.command** if the services are stopped. **Stop marto.command** stops only processes matching this project's runtime paths. Neither command installs or resets a database. Python 3 is needed for these optional Mac launchers only.
@@ -50,7 +52,7 @@ The PHP built-in server is for local school demonstration. This version is not a
 | app/includes/sales.php | Basket, checkout, price/stock validation and return rules |
 | app/includes/views.php | Reusable PHP-rendered screens and forms |
 | app/public/assets/ | Local CSS and small vanilla JS checkout/dialog enhancements |
-| database/schema.sql | 13 InnoDB tables (including shared sessions), keys, constraints; money stored as integer centavos |
+| database/schema.sql | 14 InnoDB tables (including shared sessions and optional product photos), keys, constraints; money stored as integer centavos |
 | scripts/install.php | Safe empty-database setup and sample account/product creation |
 | tests/ | Repeatable database checks plus HTTP checks |
 | docs/, references/, prototypes/ | Included knowledge base, instructor PDF and preserved approved mock UI |
@@ -76,3 +78,7 @@ For a demo: sign in as cashier → open shift → search/add products → hold/r
 ## Backup and submission
 
 Export `marto_v1` with phpMyAdmin before substantial future changes. Treat exports containing real records as private. Never copy a running MySQL data directory as a backup. The shareable ZIP omits `app/config/database.php`, logs, sessions, the isolated runtime and credentials. Include README, docs, references, prototype, app source, SQL and test evidence in the school project folder. Instructor-specific submission packaging still follows `09-submission-and-presentation.md`.
+
+## Current local workspace — 28 November 2026
+
+Sample products and test transactions were cleared at the user's explicit request after a private backup. Accounts, four categories and store settings remain. Earlier descriptions of seeded sales/open shifts above are historical. Add products through Products → Add product; optional admin photos stay blank until supplied. Use Inventory to add stock and My shift to open a fresh shift. Run `php scripts/migrate.php` when updating an older source checkout to add the photo table; fresh schema/imports already include it. See [photo and cleanup guide](18-product-photos-and-cleanup.md).

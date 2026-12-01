@@ -1,6 +1,6 @@
 # V1 verification record
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 Executed **24 November 2026**, Asia/Manila, on macOS with PHP **8.2.4** and actual MySQL **9.5.0**. This record reports observed results, not teacher approval or production certification.
 
@@ -80,4 +80,14 @@ Screenshots: [desktop](assets/v1-desktop.jpg), [phone](assets/v1-mobile.jpg), [d
 
 Physical printing, real GCash/Maya transfers, Windows/Apache deployment, a separate PHP distribution, full offline network-disconnection testing, high-load multi-register races, exhaustive keyboard/screen-reader checks and instructor acceptance were **not** executed. There are no remote assets required by the POS source, but that code inspection is distinct from an actual disconnected-network test.
 
-Split tender, completed-sale voids, cash-in/out and password recovery remain deferred. No automatic claim is made that all older T01–T43 cases passed. The manuscript, student/team metadata and final classroom presentation remain student work. PHP's built-in server and shared demo credentials are suitable only for this local school review.
+Split tender, completed-sale voids, cash-in/out and password recovery remain deferred. No automatic claim is made that all older T01–T43 cases passed. The manuscript, student/team metadata and final classroom presentation remain student work. PHP's built-in server is for local school review. Shared demo credentials have since been revoked; use the private local login file.
+
+## Local startup recheck — 27 November 2026
+
+Started existing project services on loopback ports 3310 (MySQL), 8000 (POS), and 8081 (phpMyAdmin). Ran the existing HTTP suite with the current private account passwords supplied in-process, without printing or recording them: **33/33 passed**. The phpMyAdmin login page returned HTTP 200. A PHP/PDO read confirmed database `marto_v1` on local MySQL 9.5.0, 12 products and 3 existing sales.
+
+Row counts and SHA-256 snapshots for categories, products, shifts, baskets, sales, sale_items, payments, returns, stock_movements and settings matched before and after checks. No installer, migration, import, checkout or destructive database suite was run. Login sessions were exercised. Evidence: [local review output](local-review-2026-11-27.txt). Full offline-disconnection testing and a new authenticated phpMyAdmin browser test were not performed.
+
+## Product photo update — 28 November 2026
+
+Current results: 44 database regressions, 22 product-photo HTTP checks, 33 pre-cleanup review HTTP checks, and successful fresh 14-table SQL import. Post-cleanup logins for both preserved accounts returned empty catalogs, carts, holds and no active shifts. Chrome inspection on the isolated test server confirmed blank catalog picture areas and the admin file chooser/blank preview layout. Details and limits: [photo and cleanup guide](18-product-photos-and-cleanup.md).

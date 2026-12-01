@@ -1,10 +1,14 @@
 # Local setup: MySQL, phpMyAdmin and PHP
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
 Last inspected: **24 November 2026**, on this user's Apple Silicon Mac. This document records read-only findings and a future setup procedure. No database was created, imported or modified, and no service was started/stopped during this inspection.
+
+## Current running setup — 27 November 2026
+
+The existing local services were started and checked. Use [Local quick start](17-local-quick-start.md) for the current workflow. PHP serves port 8000, actual MySQL uses 3310, and phpMyAdmin uses 8081, all bound to 127.0.0.1. Existing records are preserved. No fresh installation is needed. The audit and proposed setup steps below are retained as historical context.
 
 ## Selected direction
 

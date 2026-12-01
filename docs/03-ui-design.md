@@ -79,3 +79,7 @@ Other screens should reuse the same layout and controls: catalog/category tables
 ## Prototype versus final interface
 
 Keep visible demo labeling while using seeded simulation data. The final local application must accurately distinguish sample seed records from persistent transactions. Remove the role-preview switch from the authenticated application. Do not label a cloud-dependent application “offline ready” without testing it disconnected.
+
+## Current product images — 28 November 2026
+
+The PHP catalog now uses only admin-uploaded photos. Keep the rounded card and its empty neutral picture area when there is no photo. Add/Edit product has an optional file chooser, preview, and Remove photo control when a saved photo exists. The preserved prototype illustrations are unchanged.

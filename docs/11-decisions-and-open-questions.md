@@ -1,6 +1,6 @@
 # Decisions and open questions
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
@@ -90,3 +90,13 @@ The original `POS System (School Proj)` folder remains the authoritative project
 ## Hosting preparation decision — 24 November 2026
 
 The user explicitly requested hosted configuration, replacement of shared passwords and protection of private files. Implemented defaults: Vercel Docker/FrankenPHP packaging, environment-based database credentials, verified TLS, MySQL sessions with idle/absolute expiry, disabled hosted registration by default and an app-only deployment archive. Local passwords using the old shared values are rotated into a private file; completed-sale data is preserved. This does not authorize a purchase or claim an actual deployment. Hosted database provider, Vercel account/plan and live smoke checks remain open.
+
+## Local-use decision — 27 November 2026
+
+The user explicitly chose the local option and requested work to start. Current direction: run the existing PHP/MySQL/phpMyAdmin setup on this computer, preserve all stored records, and defer Vercel and hosted database setup. No paid plan or new hosting account is needed. Existing deployment files stay as optional reference; password and private-file safeguards stay active.
+
+Started the original folder's existing services and passed 33 non-destructive HTTP checks. See [Local quick start](17-local-quick-start.md) and [verification evidence](local-review-2026-11-27.txt). The original folder remains the authoritative working project. GitHub holds the previously uploaded source snapshot; this local session does not push updates or deploy anything. The GitHub Desktop clone excludes runtime secrets and database files by design.
+
+## Product photos and sample cleanup — 28 November 2026
+
+User explicitly requested manually uploaded Admin product photos, blank when absent, and confirmed “Sample products and test transactions; preserve accounts.” Implemented optional validated JPG/PNG uploads stored in MySQL, replacing generated art in the PHP catalog. The installed PHP GD does not support WebP; it is not offered. A private SQL/source backup precedes the one-time authorized cleanup. Removed sample catalog and test sales/payments/items/stock movements/baskets/shift; preserved both accounts, categories and store settings. This specific test-data cleanup does not authorize deleting future completed sales. The original mock prototype and private GitHub source snapshot were not republished.

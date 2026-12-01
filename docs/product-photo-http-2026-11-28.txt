@@ -1,0 +1,23 @@
+PASS PHOTO 1: Admin gets optional upload field
+PASS PHOTO 2: Create product without photo
+PASS PHOTO 3: No photo flag and no image resource for blank product
+PASS PHOTO 4: Admin uploads PNG
+PASS PHOTO 5: Server re-encodes image and removes appended content
+PASS PHOTO 6: Catalog exposes photo flag without binary data
+PASS PHOTO 7: Signed-in cashier can view product photo
+PASS PHOTO 8: Anonymous request receives sign-in page, no photo
+PASS PHOTO 9: Editing with no file preserves saved photo
+PASS PHOTO 10: SVG with forged MIME is rejected; old photo preserved
+PASS PHOTO 11: Corrupt image rejected
+PASS PHOTO 12: Oversized upload gets helpful size error
+PASS PHOTO 13: Excessive dimensions rejected before image decoding
+PASS PHOTO 14: Invalid product fields do not change saved photo
+PASS PHOTO 15: Upload requires valid CSRF token
+PASS PHOTO 16: Cashier cannot upload or edit product
+PASS PHOTO 17: Cashier cannot remove photo
+PASS PHOTO 18: Conflicting remove and replacement request rejected
+PASS PHOTO 19: Admin replaces photo
+PASS PHOTO 20: Admin can upload JPEG
+PASS PHOTO 21: Admin removal restores blank product photo
+PASS PHOTO 22: Deleting unused test product also removes its photo
+ALL 22 PRODUCT PHOTO HTTP CHECKS PASSED

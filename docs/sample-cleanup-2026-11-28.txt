@@ -1,0 +1,12 @@
+Authorized sample-data cleanup: 28 November 2026 (Asia/Manila)
+Removed 15 rows from stock_movements.
+Removed 0 rows from returns.
+Removed 3 rows from payments.
+Removed 4 rows from sale_items.
+Removed 3 rows from sales.
+Removed 6 rows from baskets.
+Removed 1 rows from shifts.
+Removed 12 rows from products.
+PASS: accounts (including password hashes), categories and store settings unchanged.
+PASS: review catalog and transactions cleared in one transaction with foreign keys enabled.
+Private pre-cleanup backup: work/private/before-product-photos-2026-11-28/marto_v1.sql

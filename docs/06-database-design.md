@@ -1,6 +1,6 @@
 # Database design proposal
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
@@ -84,3 +84,7 @@ Demonstrate at least one real JOIN in a screen, not only a query screenshot. Sug
 - Export schema and safe sample records to `database/project.sql` and test a clean import.
 - Do not include local database credentials, personal data or logs in the export.
 - Document exactly which engine/version produced and successfully imported the export; do not assume MySQL and MariaDB dumps are interchangeable without testing.
+
+## Implemented product photo table — 28 November 2026
+
+`product_photos` has `product_id` as its primary/foreign key and `image_data` as MEDIUMBLOB. A product has zero or one photo; no row means a blank image. Images are decoded and re-encoded as JPEG up to 800px and 1 MB before insertion. No image binary is included in catalog JSON. Authenticated `product-photo.php` serves the bytes. ON DELETE CASCADE removes the photo when an otherwise deletable unused product is removed. The current schema contains 14 tables. Migration 002 only adds this table. MySQL backups include uploaded images; clean school exports omit user photos.

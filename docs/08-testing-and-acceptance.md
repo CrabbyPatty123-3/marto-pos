@@ -1,6 +1,6 @@
 # Testing and acceptance
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
@@ -79,3 +79,7 @@ Start from documented sample data. Both roles work. Required services start usin
 ## Useful test evidence
 
 Record date, environment/versions, build identifier, starting fixture, steps, expected result, actual result, pass/fail and evidence location. A screenshot may show UI output; inspect database results where persistence, rollback or permissions are the claim. Keep a bug list with reproduction steps and retest results. Do not use invented pass counts in the manuscript.
+
+## Product-photo and cleanup verification — 28 November 2026
+
+Executed 22 upload HTTP checks on isolated marto_test, 44 existing database regressions, a fresh 14-table SQL import, and 33 existing review HTTP checks before cleanup. See [current photo/cleanup record](18-product-photos-and-cleanup.md) for evidence and post-cleanup checks. The old HTTP suite assumes sample receipt #1 and is not a clean-store smoke test; do not reimport samples into marto_v1 merely to satisfy that fixture.

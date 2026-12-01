@@ -32,17 +32,34 @@ async function request(url, data) {
 }
 
 function art(p) {
-  const color = /^#[0-9a-f]{6}$/i.test(p.art_color) ? p.art_color : '#84975D';
-  const kind = p.art_kind;
-  let shape;
-  if (kind==='can') shape=`<rect x="30" y="15" width="40" height="72" rx="9" fill="${color}"/><ellipse cx="50" cy="16" rx="19" ry="4" fill="#D4D3C7"/><path d="M33 29q17 12 34 0M33 69q17-12 34 0" stroke="#f2e6cf" stroke-width="3" fill="none"/>`;
-  else if (kind==='bottle') shape=`<rect x="42" y="7" width="16" height="9" rx="2" fill="${color}"/><path d="M42 16h16v9q0 6 9 14v44q0 7-7 7H40q-7 0-7-7V39q9-8 9-14Z" fill="#C3D4C8"/><path d="M37 40v41" stroke="#EEF1E8" stroke-width="3"/><rect x="33" y="43" width="34" height="27" fill="${color}"/>`;
-  else if (kind==='tin') shape=`<rect x="19" y="34" width="62" height="43" rx="4" fill="${color}"/><ellipse cx="50" cy="34" rx="31" ry="7" fill="#D1D2C7"/><ellipse cx="50" cy="34" rx="24" ry="4" fill="none" stroke="#A0AAA0"/>`;
-  else if (kind==='bag') shape=`<path d="M24 12h52l-4 13 7 61H21l7-61Z" fill="${color}"/><path d="M24 16h52M22 82h56" stroke="#FFF" opacity=".3" stroke-width="3"/><ellipse cx="50" cy="58" rx="20" ry="16" fill="#F1D69C"/><path d="m40 61 8-13 12 12-8 8Z" fill="#C99645"/>`;
-  else if (kind==='bread') shape=`<path d="m36 9 28 0-6 14 15 15 5 48H22l5-48 15-15Z" fill="#DFD0AD"/><path d="M32 37q18-18 36 0v32H32Z" fill="#B99162"/><path d="M22 56h56v23H22Z" fill="${color}"/>`;
-  else shape=`<path d="m15 40 10-10h55l6 38-11 10H20Z" fill="${color}"/><path d="m15 40 60 0 11-10M75 40v38" fill="none" stroke="#F2F0E9" opacity=".4"/>`;
-  const y=kind==='bread'?69:kind==='bag'?38:57;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}<text x="50" y="${y}" fill="#FFFBEE" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="8">${esc(p.art_label)}</text></svg>`;
+  return Number(p.has_photo) ? `<img class="product-photo" src="product-photo.php?id=${Number(p.id)}" alt="" loading="lazy">` : '';
+}
+
+// If a saved photo becomes unavailable, keep the same blank area without a broken-image icon.
+document.addEventListener('error',event=>{
+  if(event.target instanceof HTMLImageElement && event.target.classList.contains('product-photo')) event.target.hidden=true;
+},true);
+
+const photoInput=$('#product-photo-input'), photoPreview=$('#product-photo-preview'), removePhoto=$('#remove-product-photo');
+if(photoInput && photoPreview) {
+  const savedPhoto=photoPreview.innerHTML;
+  let previewUrl=null;
+  const preview=()=>{
+    if(previewUrl) { URL.revokeObjectURL(previewUrl);previewUrl=null; }
+    photoInput.setCustomValidity('');
+    if(removePhoto?.checked) { photoInput.value='';photoPreview.replaceChildren();return; }
+    const file=photoInput.files[0];
+    if(!file) { photoPreview.innerHTML=savedPhoto;return; }
+    if(!['image/jpeg','image/png'].includes(file.type) || file.size>2*1024*1024) {
+      photoInput.setCustomValidity('Choose a JPG or PNG photo up to 2 MB.');
+      photoInput.reportValidity();photoPreview.innerHTML=savedPhoto;return;
+    }
+    const img=document.createElement('img');img.alt='Selected product photo';
+    previewUrl=URL.createObjectURL(file);img.src=previewUrl;photoPreview.replaceChildren(img);
+  };
+  photoInput.addEventListener('change',()=>{ if(removePhoto)removePhoto.checked=false;preview(); });
+  removePhoto?.addEventListener('change',preview);
+  if(removePhoto?.checked)preview();
 }
 
 function filteredProducts() {
@@ -63,7 +80,7 @@ function renderProducts() {
   $('#products').innerHTML=products.length?products.map(p=>{
     const quantity=state.basket.items.find(i=>i.id===Number(p.id))?.qty || 0;
     return `<button type="button" class="product" data-add="${p.id}" ${!Number(p.stock_qty)||busy?'disabled':''} aria-label="Add ${esc(p.name)}, ${peso(p.price_cents)}, ${p.stock_qty} available"><span class="product-art">${art(p)}${quantity?`<span class="in-cart">${quantity}</span>`:''}</span><span class="product-info"><span class="product-name">${esc(p.name)}</span><span class="product-size">${esc(p.unit_label)}</span><span class="product-bottom"><span class="price">${peso(p.price_cents)}</span>${Number(p.stock_qty)?'<span class="add-circle">+</span>':'<small>Sold out</small>'}</span></span></button>`;
-  }).join(''):'<div class="empty full-grid">No matching products.<br>Try another name or SKU.</div>';
+  }).join(''):(state.products.length?'<div class="empty full-grid">No matching products.<br>Try another name or SKU.</div>':`<div class="empty full-grid">Your catalog is empty.<br>${state.user.role==='admin'?'<a href="index.php?page=product_edit">Add your first product</a>':'Ask the administrator to add products.'}</div>`);
   if(focused)$(focused)?.focus({preventScroll:true});
 }
 

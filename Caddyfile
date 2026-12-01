@@ -7,7 +7,7 @@
     root * /app/public
     encode gzip
     header -Server
-    @private not path / /index.php /api.php /receipt-image.php /assets/app.js /assets/style.css /robots.txt
+    @private not path / /index.php /api.php /receipt-image.php /product-photo.php /assets/app.js /assets/style.css /robots.txt
     route {
         respond @private "Not found" 404
         php_server

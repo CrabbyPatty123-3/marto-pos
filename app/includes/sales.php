@@ -18,7 +18,7 @@ function active_basket(int $userId): array {
 }
 
 function product_rows(): array {
-    return query('SELECT p.*,c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND c.active=1 ORDER BY p.id')->fetchAll();
+    return query('SELECT p.*,EXISTS(SELECT 1 FROM product_photos ph WHERE ph.product_id=p.id) AS has_photo,c.name AS category FROM products p JOIN categories c ON c.id=p.category_id WHERE p.active=1 AND c.active=1 ORDER BY p.id')->fetchAll();
 }
 
 function basket_lines(array $basket): array {

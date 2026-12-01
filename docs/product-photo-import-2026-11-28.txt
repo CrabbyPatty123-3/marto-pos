@@ -1,0 +1,1 @@
+PASS: Fresh SQL import restored 14 tables, 12 products, disabled exported accounts and a working cash checkout.

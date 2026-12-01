@@ -2,7 +2,7 @@
 
 The first PHP/MySQL version is ready for local review. This is the project home: **the complete existing knowledge base, instructor PDF, approved UI prototype and new application are included together**.
 
-Built and verified **24 November 2026**, Asia/Manila. Plain PHP with PDO, MySQL, HTML/CSS and vanilla JavaScript; no PHP framework. Hosting configuration is prepared but not deployed; see [hosting and privacy](docs/15-hosting-and-privacy.md).
+Built and verified **24 November 2026**, Asia/Manila. Plain PHP with PDO, MySQL, HTML/CSS and vanilla JavaScript; no PHP framework. **Current plan (27 November 2026): run locally on this computer.** No Vercel account, hosted database, paid plan or new XAMPP download is needed. Cloud hosting is deferred; its files are retained as optional reference. Start with [Local quick start](docs/17-local-quick-start.md).
 
 ## Review now
 
@@ -12,7 +12,7 @@ Open **http://127.0.0.1:8000**. If stopped on this Mac, double-click **Start mar
 
 Open a shift before completing sales. Admin has catalog, inventory, team, settings, returns and dashboard access; cashier has checkout, own transactions, held sales and shifts. Registration requests a pending cashier account for admin approval.
 
-Sales, stock, receipts, holds and shifts are **saved in MySQL**. GCash/Maya payments are manually recorded, not processed or verified by a payment gateway. Two browser-created sample sales are present in the local review database. The distributable SQL starts with a clean sample catalog and disabled accounts.
+Sales, stock, receipts, holds and shifts are **saved in MySQL**. GCash/Maya payments are manually recorded, not processed or verified by a payment gateway. **28 November update:** sample products and test transactions were cleared at your request after a private backup. Your accounts, categories and store settings remain. Add your products as Admin; optional uploaded photos stay blank when absent. Startup never resets new records. The distributable SQL starts with a clean sample catalog and disabled accounts.
 
 **MySQL + phpMyAdmin are working.** MySQL uses port 3310; [phpMyAdmin](http://127.0.0.1:8081/) uses port 8081. Its private database login is in `work/runtime-v1/access.md` on this Mac, excluded from sharing. The app currently reuses the installed XAMPP PHP executable; XAMPP Apache and MariaDB remain unnecessary. No new XAMPP download is needed.
 
@@ -51,6 +51,8 @@ For a fresh XAMPP installation, use its PHP executable with these same commands 
 | [14 · Verification](docs/14-verification.md) | Original v1 test results and browser evidence |
 | [15 · Hosting and privacy](docs/15-hosting-and-privacy.md) | Public/private boundaries, private login, hosted configuration and deploy steps |
 | [16 · Hosting verification](docs/16-hosting-verification.md) | Security preparation test evidence and deployment limits |
+| [17 · Local quick start](docs/17-local-quick-start.md) | Current start/stop steps, private login locations and where data is stored |
+| [18 · Product photos and cleanup](docs/18-product-photos-and-cleanup.md) | Manual admin photos, blank defaults, private backup and verification |
 
 ## Folder map
 

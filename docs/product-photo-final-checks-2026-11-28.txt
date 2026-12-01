@@ -1,0 +1,3 @@
+PASS: PHP syntax (26 files), JavaScript syntax and photo-guide links.
+PASS: refreshed hosting/source ZIP integrity; photo source included; current private credential scan clean; runtime and backups excluded.
+PASS: local login page HTTP 200.

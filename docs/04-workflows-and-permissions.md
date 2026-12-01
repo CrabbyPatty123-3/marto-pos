@@ -1,6 +1,6 @@
 # Workflows and permissions
 
-> **Hosting/privacy update:** See [document 15](15-hosting-and-privacy.md) and [executed checks in document 16](16-hosting-verification.md). The user has authorized hosting preparation. Earlier shared-password and local-only deployment statements are historical; no public deployment is complete.
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
 
@@ -96,3 +96,7 @@ Deletion policy must satisfy both school CRUD evidence and receipt history. The 
 6. Commit refund and stock effects together; prevent duplicate refunds.
 
 Proposed refund basis is the original net amount actually paid, not the current catalog price. Discount allocation, mixed-tender refunds and full-sale void reversal rules need agreement before this module is built.
+
+## Product photo workflow — 28 November 2026
+
+Admin: Products → Add product or Edit → optionally choose a JPG/PNG → Save product. Saving without a file leaves a new product blank or retains an existing photo. Remove photo clears a saved photo. PHP enforces Admin and CSRF checks. Cashiers may view saved photos but cannot change them. Product details and photo changes commit together; invalid files leave saved data unchanged. New products still need a separate Inventory stock addition.

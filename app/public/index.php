@@ -19,7 +19,7 @@ try {
                 $_SESSION=[]; session_destroy();
                 setcookie(session_name(),'', ['expires'=>time()-3600,'path'=>'/','secure'=>secure_cookie(),'httponly'=>true,'samesite'=>'Lax']); go('login');
             case 'save_category': save_category($user,$_POST); flash('Category saved.'); go('categories');
-            case 'save_product': save_product($user,$_POST); flash('Product saved.'); go('products');
+            case 'save_product': save_product($user,$_POST,$_FILES['photo']??null); flash('Product saved.'); go('products');
             case 'delete': delete_record($user,$_POST); flash('Unused record deleted.'); go(($_POST['kind']??'')==='category'?'categories':'products');
             case 'stock': adjust_stock($user,$_POST); flash('Stock adjustment recorded.'); go('inventory');
             case 'open_shift': open_shift($user,$_POST); flash('Shift opened. Ready for your first sale.'); go('pos');

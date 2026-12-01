@@ -5,8 +5,8 @@ from pathlib import Path
 import zipfile,hashlib,json
 root=Path(__file__).resolve().parent.parent
 output=root/'outputs';output.mkdir(exist_ok=True)
-includes=['environment.php','bootstrap.php','functions.php','actions.php','sales.php','views.php','sessions.php']
-public=['index.php','api.php','receipt-image.php','robots.txt','assets/app.js','assets/style.css']
+includes=['environment.php','bootstrap.php','functions.php','actions.php','sales.php','views.php','sessions.php','product-photos.php']
+public=['index.php','api.php','receipt-image.php','product-photo.php','robots.txt','assets/app.js','assets/style.css']
 runtime=['Dockerfile.vercel','Caddyfile','.dockerignore','.vercelignore','deploy/php.ini']+['app/includes/'+s for s in includes]+['app/public/'+s for s in public]
 for name in runtime:
  p=root/name

@@ -45,7 +45,7 @@ function save_category(array $user,array $data): void {
     } else query('INSERT INTO categories(name,active) VALUES(?,?)',[$name,$active]);
 }
 
-function save_product(array $user,array $data): void {
+function save_product(array $user,array $data,?array $photo=null): void {
     require_admin($user);
     $name=field($data,'name','Product name',100);
     $sku=strtoupper(field($data,'sku','SKU',40));
@@ -59,12 +59,21 @@ function save_product(array $user,array $data): void {
     $id=number_input($data['id']??'0','Product',0);
     $active=isset($data['active'])?1:0;
     if (one('SELECT id FROM products WHERE sku=? AND id<>?',[$sku,$id])) throw new DomainException('That SKU is already in use.');
-    if ($id) {
-        if (!one('SELECT id FROM products WHERE id=?',[$id])) throw new DomainException('Product not found.');
-        query('UPDATE products SET name=?,sku=?,unit_label=?,price_cents=?,category_id=?,low_stock=?,active=? WHERE id=?',[$name,$sku,$unit,$price,$category,$threshold,$active,$id]);
-    } else {
-        query('INSERT INTO products(name,sku,unit_label,price_cents,category_id,low_stock,active) VALUES(?,?,?,?,?,?,?)',[$name,$sku,$unit,$price,$category,$threshold,$active]);
-    }
+    $image=uploaded_product_photo($photo);
+    if ($image!==null && isset($data['remove_photo'])) throw new DomainException('Choose either a replacement photo or Remove photo.');
+    transaction(function() use($id,$name,$sku,$unit,$price,$category,$threshold,$active,$image,$data) {
+        if ($id) {
+            if (!one('SELECT id FROM products WHERE id=? FOR UPDATE',[$id])) throw new DomainException('Product not found.');
+            query('UPDATE products SET name=?,sku=?,unit_label=?,price_cents=?,category_id=?,low_stock=?,active=? WHERE id=?',[$name,$sku,$unit,$price,$category,$threshold,$active,$id]);
+        } else {
+            query('INSERT INTO products(name,sku,unit_label,price_cents,category_id,low_stock,active) VALUES(?,?,?,?,?,?,?)',[$name,$sku,$unit,$price,$category,$threshold,$active]);
+            $id=(int)db()->lastInsertId();
+        }
+        if ($image!==null || isset($data['remove_photo'])) {
+            query('DELETE FROM product_photos WHERE product_id=?',[$id]);
+            if ($image!==null) query('INSERT INTO product_photos(product_id,image_data) VALUES(?,?)',[$id,$image]);
+        }
+    });
 }
 
 function delete_record(array $user,array $data): void {

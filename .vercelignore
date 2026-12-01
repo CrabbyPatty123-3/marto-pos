@@ -20,3 +20,5 @@
 !app/public/assets/
 !app/public/assets/app.js
 !app/public/assets/style.css
+!app/includes/product-photos.php
+!app/public/product-photo.php

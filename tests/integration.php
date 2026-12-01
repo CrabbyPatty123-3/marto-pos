@@ -24,7 +24,7 @@ rejects(fn()=>register_cashier(['name'=>'Duplicate','email'=>'new@marto.test','p
 check(one('SELECT id FROM users WHERE email=?',["' OR 1=1 --"])===null,'Prepared query treats injection as data');
 save_category($a,['name'=>'Test category','active'=>1]);$cat=(int)db()->lastInsertId();
 save_category($a,['id'=>$cat,'name'=>'Renamed test','active'=>1]);check(one('SELECT name FROM categories WHERE id=?',[$cat])['name']==='Renamed test','Category create/read/update');
-save_product($a,['name'=>'Test product','sku'=>'TEST-001','unit_label'=>'piece','price'=>'1.01','category_id'=>$cat,'low_stock'=>'2','active'=>1]);$pid=(int)db()->lastInsertId();
+save_product($a,['name'=>'Test product','sku'=>'TEST-001','unit_label'=>'piece','price'=>'1.01','category_id'=>$cat,'low_stock'=>'2','active'=>1]);$pid=(int)one('SELECT id FROM products WHERE sku=?',['TEST-001'])['id'];
 save_product($a,['id'=>$pid,'name'=>'Updated test','sku'=>'TEST-001','unit_label'=>'piece','price'=>'1.02','category_id'=>$cat,'low_stock'=>'2','active'=>1]);check((int)one('SELECT price_cents FROM products WHERE id=?',[$pid])['price_cents']===102,'Product create/read/update');
 rejects(fn()=>delete_record($a,['kind'=>'category','id'=>$cat,'confirm'=>'yes']),'Category with products cannot be deleted');
 delete_record($a,['kind'=>'product','id'=>$pid,'confirm'=>'yes']);delete_record($a,['kind'=>'category','id'=>$cat,'confirm'=>'yes']);check(!one('SELECT id FROM products WHERE id=?',[$pid])&&!one('SELECT id FROM categories WHERE id=?',[$cat]),'Unused product/category actual deletion');

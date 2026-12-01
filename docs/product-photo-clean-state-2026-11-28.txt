@@ -1,0 +1,3 @@
+PASS: admin signs in with existing password; empty catalog/cart/holds; no open shift.
+PASS: admin Add product form has optional photo upload.
+PASS: cashier signs in with existing password; empty catalog/cart/holds; no open shift.

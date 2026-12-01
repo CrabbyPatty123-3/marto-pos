@@ -1,5 +1,7 @@
 # Hosting preparation and private files
 
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
+
 Prepared 24 November 2026 following the user's request to protect private material before public testing. This supersedes v1's shared demonstration passwords and local-only deployment guidance. The PHP/MySQL stack and approved UI are preserved.
 
 ## What changed

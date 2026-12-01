@@ -6,6 +6,7 @@ require_once __DIR__.'/environment.php';
 require_once __DIR__.'/functions.php';
 require_once __DIR__.'/sales.php';
 require_once __DIR__.'/actions.php';
+require_once __DIR__.'/product-photos.php';
 date_default_timezone_set('UTC');
 function unavailable(Throwable $error): never {
     $reference=log_error($error);

@@ -1,5 +1,7 @@
 # Hosting preparation verification
 
+> **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
+
 Executed 24 November 2026 (Asia/Manila), PHP 8.2.4 / MySQL 9.5.0. All destructive database tests used marto_test; the application store database was not reset.
 
 | Check | Observed result | Evidence |
