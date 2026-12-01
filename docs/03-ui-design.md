@@ -55,16 +55,14 @@ The prototype uses a card catalog with simple SVG package illustrations. The fin
 
 | Key | Prototype behavior to preserve where practical |
 | --- | --- |
-| F2 or `/` | Focus product search; slash only outside text inputs |
+| `/` | Focus product search outside text inputs |
 | Enter in search | Add first available matching product |
-| F4 | Hold current sale |
-| F6 | Select cash and focus received amount |
-| F8 | Complete sale only when valid |
-| `?` | Open shortcut guide outside text inputs |
+| Enter in cash received | Review a valid payment in a confirmation dialog |
+| Enter on Confirm sale | Save the reviewed sale |
 | Escape | Close dialog |
 | Tab / Shift+Tab | Move through interactive controls |
 
-Function keys may require Fn. Keep a visible button for every shortcut. Do not intercept browser/OS shortcuts with modifiers. Preserve focus after updating quantities and restore it when closing a dialog.
+Function-key actions are removed from the PHP app as of 1 December 2026. Hold and Complete sale remain visible buttons. Held/repeated Enter is ignored so one held key cannot approve both stages. Do not intercept browser/OS shortcuts with modifiers. Preserve focus after updating quantities and restore it when closing a dialog.
 
 ## Receipts and other screens
 
@@ -83,3 +81,7 @@ Keep visible demo labeling while using seeded simulation data. The final local a
 ## Current product images — 28 November 2026
 
 The PHP catalog now uses only admin-uploaded photos. Keep the rounded card and its empty neutral picture area when there is no photo. Add/Edit product has an optional file chooser, preview, and Remove photo control when a saved photo exists. The preserved prototype illustrations are unchanged.
+
+## Group review refinements — 1 December 2026
+
+Use a central Open shift callout instead of products until the operator opens a shift. Product cards show a numeric stock count, a text Low stock/Sold out badge, and no plus icon. Fit photos without cropping or stretching (`object-fit: contain`) with internal padding. Keep a compact text area with fully visible product name, size, price and stock. New product price is a placeholder rather than a prefilled zero. Restocking and sale confirmation use the existing rounded dialog and palette.

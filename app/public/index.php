@@ -16,7 +16,7 @@ try {
         $user=require_user();
         switch ($action) {
             case 'logout':
-                $_SESSION=[]; session_destroy();
+                forget_presence(); $_SESSION=[]; session_destroy();
                 setcookie(session_name(),'', ['expires'=>time()-3600,'path'=>'/','secure'=>secure_cookie(),'httponly'=>true,'samesite'=>'Lax']); go('login');
             case 'save_category': save_category($user,$_POST); flash('Category saved.'); go('categories');
             case 'save_product': save_product($user,$_POST,$_FILES['photo']??null); flash('Product saved.'); go('products');
@@ -24,6 +24,7 @@ try {
             case 'stock': adjust_stock($user,$_POST); flash('Stock adjustment recorded.'); go('inventory');
             case 'open_shift': open_shift($user,$_POST); flash('Shift opened. Ready for your first sale.'); go('pos');
             case 'close_shift': close_shift($user,$_POST); flash('Shift closed and cash reconciliation saved.'); go('shifts');
+            case 'delete_staff': delete_staff($user,$_POST); flash('Staff account deleted. Any historical records have been preserved.'); go('users');
             case 'user_status': update_user_status($user,$_POST); flash('Cashier account updated.'); go('users');
             case 'settings': update_settings($user,$_POST); flash('Store details saved. Existing receipts keep their original details.'); go('settings');
             case 'resume': resume_basket($user,number_input($_POST['id']??'','Held sale')); flash('Held sale resumed. Any current basket was held automatically.'); go('pos');

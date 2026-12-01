@@ -148,10 +148,33 @@ CREATE TABLE IF NOT EXISTS web_sessions (
  INDEX(expires_at)
 ) ENGINE=InnoDB;
 
+-- Optional photos, saved atomically with product edits. Existing products remain blank.
+CREATE TABLE IF NOT EXISTS product_photos (
+ product_id INT UNSIGNED PRIMARY KEY,
+ image_data MEDIUMBLOB NOT NULL,
+ FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Session-specific presence; browser heartbeats expire after 90 seconds.
+CREATE TABLE IF NOT EXISTS user_presence (
+ session_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin PRIMARY KEY,
+ user_id INT UNSIGNED NOT NULL,
+ auth_fingerprint CHAR(64) NOT NULL,
+ last_seen BIGINT UNSIGNED NOT NULL,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE,
+ INDEX(user_id,last_seen)
+) ENGINE=InnoDB;
+-- Removed staff with historical references remain available to audit joins.
+CREATE TABLE IF NOT EXISTS retired_users (
+ user_id INT UNSIGNED PRIMARY KEY,
+ deleted_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 SET time_zone = '+00:00';
 START TRANSACTION;
-INSERT INTO `users` (`id`,`name`,`email`,`password_hash`,`role`,`status`,`created_at`) VALUES ('1','Store Administrator','admin@marto.test','$2y$10$sRp5a3NN9v/wbqizHDAKBuA7O4ZwYSFwMmQNRC0yA3oExrkfsIWG.','admin','disabled','2026-11-24 14:42:25');
-INSERT INTO `users` (`id`,`name`,`email`,`password_hash`,`role`,`status`,`created_at`) VALUES ('2','Alex Santos','cashier@marto.test','$2y$10$ov5RBz0ttMqdBYNp2BJuv.IRhwrIhCIp2N8WkOPG51IomaD9KTbXC','cashier','disabled','2026-11-24 14:42:25');
+INSERT INTO `users` (`id`,`name`,`email`,`password_hash`,`role`,`status`,`created_at`) VALUES ('1','Store Administrator','admin@marto.test','$2y$10$avkP5jN8qC/L/a8lNL/D7e7NnbO/udqc0xhHvjSNl8lwYjKgMX29G','admin','disabled','2026-12-01 15:17:56');
+INSERT INTO `users` (`id`,`name`,`email`,`password_hash`,`role`,`status`,`created_at`) VALUES ('2','Alex Santos','cashier@marto.test','$2y$10$sN0Pv9ymZZd8dwHFN6wkO.9yi92kl9UedvCUsZzWnhMdd7NkYHTqy','cashier','disabled','2026-12-01 15:17:56');
 INSERT INTO `categories` (`id`,`name`,`active`) VALUES ('1','Drinks','1');
 INSERT INTO `categories` (`id`,`name`,`active`) VALUES ('2','Snacks','1');
 INSERT INTO `categories` (`id`,`name`,`active`) VALUES ('3','Pantry','1');
@@ -169,22 +192,15 @@ INSERT INTO `products` (`id`,`category_id`,`sku`,`name`,`unit_label`,`price_cent
 INSERT INTO `products` (`id`,`category_id`,`sku`,`name`,`unit_label`,`price_cents`,`stock_qty`,`low_stock`,`active`,`art_kind`,`art_color`,`art_label`) VALUES ('11','4','ESS-001','Safeguard Pure White','60 g · bar','2500','15','5','1','box','#719A8D','Safeguard');
 INSERT INTO `products` (`id`,`category_id`,`sku`,`name`,`unit_label`,`price_cents`,`stock_qty`,`low_stock`,`active`,`art_kind`,`art_color`,`art_label`) VALUES ('12','4','ESS-002','Tissue Pocket Pack','10 pulls · 3-ply','1200','0','5','1','box','#AB9980','everyday');
 INSERT INTO `settings` (`id`,`store_name`,`address`) VALUES ('1','marto. neighborhood store','Barangay San Antonio · Philippines');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('1','1','1','32','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('2','2','1','24','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('3','3','1','48','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('4','4','1','40','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('5','5','1','18','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('6','6','1','36','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('7','7','1','60','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('8','8','1','20','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('9','9','1','16','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('10','10','1','8','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
-INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('11','11','1','15','Sample opening stock',NULL,NULL,'2026-11-24 14:42:25');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('1','1','1','32','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('2','2','1','24','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('3','3','1','48','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('4','4','1','40','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('5','5','1','18','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('6','6','1','36','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('7','7','1','60','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('8','8','1','20','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('9','9','1','16','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('10','10','1','8','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
+INSERT INTO `stock_movements` (`id`,`product_id`,`actor_id`,`quantity_delta`,`reason`,`sale_item_id`,`return_id`,`created_at`) VALUES ('11','11','1','15','Sample opening stock',NULL,NULL,'2026-12-01 15:17:56');
 COMMIT;
-
--- Optional photos, saved atomically with product edits. Existing products remain blank.
-CREATE TABLE IF NOT EXISTS product_photos (
- product_id INT UNSIGNED PRIMARY KEY,
- image_data MEDIUMBLOB NOT NULL,
- FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
-) ENGINE=InnoDB;

@@ -30,7 +30,7 @@ The PHP built-in server is for local school demonstration. This version is not a
 
 - Session login/logout, remembered-email cookie, password hashing, pending cashier registration and admin approval/disable. Registration cannot select its own role.
 - Product and category CRUD. Actual deletion is supported for unused records; stock/history references block deletion. Deactivation preserves completed sale history.
-- Search by product name/SKU, category filters, quantities, stock limits and server-saved active baskets. F2 or `/` searches, Enter adds the first result, F4 holds, F6 focuses cash, F8 completes a valid sale.
+- Search by product name/SKU, category filters, quantities, stock limits and server-saved active baskets. `/` searches, Enter in search adds the first available result, and Enter in cash received opens payment confirmation. A second Enter confirms. Function-key shortcuts are removed.
 - Cash checkout with change, or one manually recorded GCash/Maya payment with reference and external-check confirmation. No transfer is processed or independently verified.
 - Admin fixed peso discounts below the sale subtotal. Server-authoritative product prices, availability and stock; changed prices must be reviewed.
 - Transactions commit the sale, items, payment, basket and stock movements together. Retrying the same checkout returns the same receipt. Basket versions prevent stale-tab edits.
@@ -52,7 +52,7 @@ The PHP built-in server is for local school demonstration. This version is not a
 | app/includes/sales.php | Basket, checkout, price/stock validation and return rules |
 | app/includes/views.php | Reusable PHP-rendered screens and forms |
 | app/public/assets/ | Local CSS and small vanilla JS checkout/dialog enhancements |
-| database/schema.sql | 14 InnoDB tables (including shared sessions and optional product photos), keys, constraints; money stored as integer centavos |
+| database/schema.sql | 16 InnoDB tables (including sessions, optional photos, staff presence and retired accounts), keys, constraints; money stored as integer centavos |
 | scripts/install.php | Safe empty-database setup and sample account/product creation |
 | tests/ | Repeatable database checks plus HTTP checks |
 | docs/, references/, prototypes/ | Included knowledge base, instructor PDF and preserved approved mock UI |

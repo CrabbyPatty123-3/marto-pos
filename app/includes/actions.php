@@ -9,13 +9,18 @@ function authenticate(array $data): void {
     $recent=one('SELECT COUNT(*) AS n FROM login_attempts WHERE bucket=? AND attempted_at > UTC_TIMESTAMP() - INTERVAL 15 MINUTE',[$bucket]);
     if ((int)$recent['n']>=8) throw new DomainException('Too many sign-in attempts. Try again in 15 minutes.');
     $user=one('SELECT * FROM users WHERE email=?',[$email]);
-    if (shared_demo_password($password) || !$user || !password_verify($password,$user['password_hash']) || $user['status']!=='active') {
+    if (shared_demo_password($password) || !$user || !password_verify($password,$user['password_hash'])) {
         query('INSERT INTO login_attempts(bucket) VALUES(?)',[$bucket]);
         throw new DomainException('Sign-in failed. Check your credentials and that your account is approved.');
+    }
+    if ($user['status']!=='active') {
+        query('INSERT INTO login_attempts(bucket) VALUES(?)',[$bucket]);
+        throw new DomainException($user['status']==='disabled'?'Account Disabled.':'Your account is awaiting administrator approval.');
     }
     query('DELETE FROM login_attempts WHERE bucket=?',[$bucket]);
     session_regenerate_id(true);
     $_SESSION=['user_id'=>(int)$user['id'],'auth_fingerprint'=>hash('sha256',$user['password_hash']),'signed_in'=>time(),'last_seen'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+    touch_presence($user);
     setcookie('marto_email',isset($data['remember'])?$email:'',['expires'=>isset($data['remember'])?time()+2592000:time()-3600,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>secure_cookie()]);
 }
 
@@ -142,10 +147,11 @@ function update_user_status(array $user,array $data): void {
     if (!in_array($status,['active','disabled'],true)) throw new DomainException('Choose active or disabled.');
     if ($id===$user['id']) throw new DomainException('You cannot disable your own account.');
     transaction(function() use($id,$status) {
-        $target=one("SELECT id FROM users WHERE id=? AND role='cashier' FOR UPDATE",[$id]);
+        $target=one("SELECT id FROM users WHERE id=? AND role='cashier' AND NOT EXISTS(SELECT 1 FROM retired_users r WHERE r.user_id=users.id) FOR UPDATE",[$id]);
         if (!$target) throw new DomainException('Cashier account not found.');
         if ($status==='disabled' && active_shift($id)) throw new DomainException('This cashier must close their shift before being disabled.');
         query('UPDATE users SET status=? WHERE id=?',[$status,$id]);
+        if($status==='disabled') query('DELETE FROM user_presence WHERE user_id=?',[$id]);
     });
 }
 
@@ -154,4 +160,29 @@ function update_settings(array $user,array $data): void {
     $name=field($data,'store_name','Store name',100);
     $address=field($data,'address','Store address',180);
     query('UPDATE settings SET store_name=?,address=? WHERE id=1',[$name,$address]);
+}
+
+function delete_staff(array $user,array $data): void {
+    require_admin($user);
+    if(($data['confirm']??'')!=='yes') throw new DomainException('Confirm account deletion first.');
+    $id=number_input($data['id']??'','Account');
+    transaction(function() use($id,$user) {
+        $target=one("SELECT id FROM users WHERE id=? AND role='cashier' FOR UPDATE",[$id]);
+        if(!$target || $id===(int)$user['id']) throw new DomainException('Only cashier accounts can be deleted.');
+        if(active_shift($id)) throw new DomainException('This cashier must close their shift before being deleted.');
+        // Keep all sales, shifts, stock movements and saved baskets available for history.
+        $history=false;
+        foreach(['shifts'=>'user_id','sales'=>'cashier_id','returns'=>'admin_id','stock_movements'=>'actor_id'] as $table=>$column) {
+            if(one("SELECT id FROM $table WHERE $column=? LIMIT 1",[$id])) $history=true;
+        }
+        if(one("SELECT id FROM baskets WHERE user_id=? AND (status<>'active' OR JSON_LENGTH(items_json)>0) LIMIT 1",[$id])) $history=true;
+        query('DELETE FROM user_presence WHERE user_id=?',[$id]);
+        if($history) {
+            query("UPDATE users SET status='disabled',password_hash=? WHERE id=?",[password_hash(bin2hex(random_bytes(32)),PASSWORD_DEFAULT),$id]);
+            query('INSERT IGNORE INTO retired_users(user_id) VALUES(?)',[$id]);
+        } else {
+            query('DELETE FROM baskets WHERE user_id=?',[$id]);
+            query('DELETE FROM users WHERE id=?',[$id]);
+        }
+    });
 }

@@ -22,3 +22,21 @@ a{color:inherit;text-underline-offset:3px}.primary,.secondary,.table-btn{text-de
 
 /* Optional admin photos: retain an empty neutral image area when none is supplied. */
 .product-art .product-photo{width:100%;height:100%;object-fit:contain;padding:10px;filter:none;transform:none}.product-photo[hidden]{display:none}.product-photo-editor{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}.product-photo-preview{width:150px;height:150px;border-radius:12px;background:var(--bg,#F2F0E9);border:1px solid var(--line);overflow:hidden}.product-photo-preview img{width:100%;height:100%;object-fit:contain}.product-photo-editor small{font-weight:400;line-height:1.5;color:var(--muted)}
+
+/* Group testing refinements: larger contained photos and compact, readable details. */
+.brand{text-decoration:none}.brand:focus-visible,a:focus-visible{outline:3px solid #98603F;outline-offset:4px}
+.product-grid{grid-auto-rows:auto}.product-art{height:150px;min-height:150px;overflow:hidden}
+.product-art .product-photo{display:block;width:100%;height:100%;max-height:150px;object-fit:contain;padding:14px}
+.product-info{flex:0 0 auto;padding:9px 11px 10px}.product-name{min-height:0;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.product-size{margin-top:3px;font-size:12px}.product-bottom{margin-top:8px;gap:6px;flex-wrap:wrap}
+.stock-count{font:12px var(--mono);color:var(--muted)}.stock-warning{position:absolute;left:7px;top:7px;background:var(--sand);color:var(--petrol);border-radius:6px;padding:4px 6px;font-size:11px;font-weight:650}
+.product-photo-preview{display:grid;place-items:center}.product-photo-preview img{display:block;width:100%;height:100%;max-height:148px;object-fit:contain;padding:12px}
+.catalog-locked{display:flex;align-items:center;justify-content:center;min-height:320px;flex:1}
+.shift-gate{text-align:center;max-width:370px;padding:35px 20px}.shift-gate h2{margin:14px 0}.shift-gate p{font-size:14px;line-height:1.7;color:var(--muted);margin:12px 0 22px}
+.restock-row{width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--line)}.restock-row:hover{background:var(--sage)}
+.confirm-totals{margin:16px 0}.confirm-totals .list-row{padding:10px 0}.inline-actions{flex-wrap:wrap}
+@media(max-width:720px){.product-art{height:140px;min-height:140px}.product-art .product-photo{max-height:140px}.product-name{min-height:0}.catalog-locked{min-height:280px}}
+
+.categories[hidden]{display:none}
+
+.product-grid{grid-auto-rows:minmax(240px,max-content)}.product{min-height:240px}

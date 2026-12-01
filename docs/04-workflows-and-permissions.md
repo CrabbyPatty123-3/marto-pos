@@ -100,3 +100,11 @@ Proposed refund basis is the original net amount actually paid, not the current 
 ## Product photo workflow — 28 November 2026
 
 Admin: Products → Add product or Edit → optionally choose a JPG/PNG → Save product. Saving without a file leaves a new product blank or retains an existing photo. Remove photo clears a saved photo. PHP enforces Admin and CSRF checks. Cashiers may view saved photos but cannot change them. Product details and photo changes commit together; invalid files leave saved data unchanged. New products still need a separate Inventory stock addition.
+
+## Updated testing workflows — 1 December 2026
+
+Checkout: open own shift → choose products → enter payment → Enter in cash (or Complete sale) → review total/payment/change → separate Enter or Confirm sale → receipt. Esc/Keep editing retains the basket. PHP rechecks the saved basket, prices, stock, shift and permissions. The logo returns to POS and keeps saved work. Closed shifts do not expose the catalog via POS state; direct add/resume requests are rejected.
+
+Inventory: Admin clicks a Running low row → enters positive quantity and reason → Add stock. This submits the existing stock action with Admin/CSRF/transaction checks. Invalid input returns to Inventory with preserved fields. Cashiers only view quantities and warnings on product cards.
+
+Team: Admin sees account state, session presence and drawer status separately. Online expires after 90 seconds without a heartbeat; the next 30-second Team refresh displays Offline (up to about two minutes after closure). Manual logout clears that session immediately, visible on the next refresh. Another logged-in browser keeps the account online. If refresh fails, presence/drawer display Unknown/Unavailable. Close shifts before deleting staff; confirm deletion explicitly. Historical users are retired from Team and blocked from sign-in; completed history is preserved. See [current change guide](19-group-testing-changes.md).

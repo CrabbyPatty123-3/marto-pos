@@ -31,7 +31,8 @@ delete_record($a,['kind'=>'product','id'=>$pid,'confirm'=>'yes']);delete_record(
 rejects(fn()=>adjust_stock($a,['product_id'=>1,'quantity'=>9999,'direction'=>'deduct','reason'=>'test']),'Negative stock adjustment blocked');
 $before=(int)one('SELECT stock_qty FROM products WHERE id=1')['stock_qty'];adjust_stock($a,['product_id'=>1,'quantity'=>1,'direction'=>'add','reason'=>'Test adjustment']);check((int)one('SELECT stock_qty FROM products WHERE id=1')['stock_qty']===$before+1,'Stock adjustment recorded');
 rejects(fn()=>delete_record($a,['kind'=>'product','id'=>1,'confirm'=>'yes']),'Product with stock/history cannot be deleted');
-add($c);$pay=payload($c)+['method'=>'Cash','cash'=>'100','discount'=>'0'];
+rejects(fn()=>add($c),'Adding products requires an open shift');
+open_shift($c,['opening'=>'0']);add($c);close_shift($c,['counted'=>'0']);$pay=payload($c)+['method'=>'Cash','cash'=>'100','discount'=>'0'];
 rejects(fn()=>complete_sale($c,$pay),'Checkout requires open shift');
 open_shift($c,['opening'=>'500']);open_shift($a,['opening'=>'500']);
 rejects(fn()=>open_shift($c,['opening'=>'0']),'Duplicate open shift blocked');
@@ -65,6 +66,6 @@ rejects(fn()=>return_item($a,array_replace($ret,['request_token'=>bin2hex(random
 rejects(fn()=>return_item($c,$ret),'Cashier cannot return items');
 check(expected_cash(active_shift((int)$a['id']))===50000,'Cash refunds reduce current refunding shift');
 close_shift($c,['counted'=>'530']);$closed=one('SELECT * FROM shifts WHERE user_id=? ORDER BY id DESC LIMIT 1',[$c['id']]);check((int)$closed['difference_cents']===-500,'Shift close saves expected, counted and variance');
-add($c);query('UPDATE products SET stock_qty=0 WHERE id=1');open_shift($c,['opening'=>'0']);rejects(fn()=>complete_sale($c,payload($c)+['method'=>'Cash','cash'=>'100']),'Stock rechecked at checkout');
+open_shift($c,['opening'=>'0']);add($c);query('UPDATE products SET stock_qty=0 WHERE id=1');rejects(fn()=>complete_sale($c,payload($c)+['method'=>'Cash','cash'=>'100']),'Stock rechecked at checkout');
 check(array_sum(allocate_discount([100,100,100],2))===2,'Discount allocation preserves centavos');
 echo "ALL $passed CHECKS PASSED — MySQL ".query('SELECT VERSION()')->fetchColumn()." / PHP ".PHP_VERSION."\n";

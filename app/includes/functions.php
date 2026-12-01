@@ -103,8 +103,8 @@ function check_csrf(array $data): void {
 function current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
     $user=one("SELECT id,name,email,role,status,password_hash FROM users WHERE id=? AND status='active'",[$_SESSION['user_id']]);
-    if(!$user || !hash_equals(hash('sha256',$user['password_hash']),$_SESSION['auth_fingerprint']??'')) {$_SESSION=[];return null;}
-    unset($user['password_hash']);return $user;
+    if(!$user || !hash_equals(hash('sha256',$user['password_hash']),$_SESSION['auth_fingerprint']??'')) {forget_presence();$_SESSION=[];return null;}
+    unset($user['password_hash']);touch_presence($user);return $user;
 }
 
 function require_user(): array {
@@ -150,4 +150,29 @@ function expected_cash(array $shift): int {
     $sold = one("SELECT COALESCE(SUM(p.applied_cents),0) AS n FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.shift_id=? AND p.method='Cash'", [$shift['id']]);
     $returned = one("SELECT COALESCE(SUM(refund_cents),0) AS n FROM returns WHERE shift_id=? AND method='Cash'", [$shift['id']]);
     return (int) $shift['opening_cents'] + (int) $sold['n'] - (int) $returned['n'];
+}
+
+function forget_presence(): void {
+    if (session_id()!=='') query('DELETE FROM user_presence WHERE session_hash=?',[hash('sha256',session_id())]);
+}
+
+function touch_presence(array $user): void {
+    if (PHP_SAPI==='cli' || session_status()!==PHP_SESSION_ACTIVE) return;
+    query('INSERT INTO user_presence(session_hash,user_id,auth_fingerprint,last_seen) VALUES(?,?,?,?) ON DUPLICATE KEY UPDATE last_seen=?,auth_fingerprint=?',
+        [hash('sha256',session_id()),$user['id'],$_SESSION['auth_fingerprint'],time(),time(),$_SESSION['auth_fingerprint']]);
+    query('DELETE FROM user_presence WHERE last_seen<? LIMIT 100',[time()-90]);
+}
+
+function team_status(array $user): array {
+    require_admin($user);
+    $rows=query("SELECT u.id,u.name,u.email,u.role,u.status,
+        EXISTS(SELECT 1 FROM user_presence p WHERE p.user_id=u.id AND p.last_seen>? AND p.auth_fingerprint=SHA2(u.password_hash,256)) AND u.status='active' AS online
+        FROM users u WHERE NOT EXISTS(SELECT 1 FROM retired_users r WHERE r.user_id=u.id)
+        ORDER BY u.status='pending' DESC,u.id",[time()-90])->fetchAll();
+    foreach($rows as &$row) {
+        $shift=active_shift((int)$row['id']);
+        $row['drawer']=$shift?'Open · '.money(expected_cash($shift)).' expected':'Closed';
+    }
+    unset($row);
+    return $rows;
 }

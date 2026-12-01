@@ -89,3 +89,13 @@ User selected local-only use for the school project, with no paid hosting. Keep 
 ## Product photos — confirmed 28 November 2026
 
 CAT-03: Only Admin can manually upload, replace or remove an optional product photo. No photo means a blank picture area: no generated package illustration or automatic lookup. Photos persist in local MySQL. Accept JPG/PNG up to 2 MB; PHP validates and resizes them. User authorized removing local sample products and test transactions while preserving accounts. Categories and store settings are retained.
+
+## Group testing changes — confirmed 1 December 2026
+
+- POS-09: Cash Enter and Complete sale open payment confirmation; a separate Enter or click confirms. Repeated held Enter cannot skip review. Esc cancels without changing the basket.
+- POS-10: Logo links back to POS without clearing a saved basket. Product catalog and adding/resuming products require the operator's open shift; a centered Open shift action is visible when closed.
+- INV-03: Both roles see numeric stock quantities and Low stock at or below the threshold; Sold out identifies zero. Cashiers still cannot change inventory. Admin can select a Running low row to add stock with a quantity and reason in a popup.
+- CAT-04: New selling price starts empty with a 0.00 placeholder; edited values remain populated. Photos fit within their image area; cards give more room to images, less to text and remove redundant plus icons.
+- AUTH-03: Distinguish account status from online presence. Heartbeats every 30 seconds mark individual sessions online for up to 90 seconds. Automatic checks do not renew the 30-minute idle login timeout. Admin sees staff drawer Open/Closed and expected cash.
+- AUTH-04: Correct credentials for a disabled account show Account Disabled. Admin can confirm staff deletion; protect Admin accounts and open shifts and preserve business history.
+- UI-01: Remove F2/F4/F6/F8 actions. Retain slash, Enter in search and Esc; add the two-step cash Enter workflow.

@@ -12,7 +12,8 @@ try {
         if (!is_array($data)) throw new DomainException('Invalid request.');
         check_csrf($data);
         $action=$data['action']??'';
-        if ($action==='basket') { change_basket($user,$data); $result=pos_state($user); }
+        if ($action==='heartbeat') { $result=['team'=>$user['role']==='admin' && ($data['team']??false)?team_status($user):null]; }
+        elseif ($action==='basket') { change_basket($user,$data); $result=pos_state($user); }
         elseif ($action==='hold') { hold_basket($user,$data); $result=pos_state($user); }
         elseif ($action==='checkout') { $saleId=complete_sale($user,$data); $result=pos_state($user)+['receipt'=>sale_receipt($user,$saleId)]; }
         else throw new DomainException('Unknown action.');

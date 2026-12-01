@@ -100,3 +100,9 @@ Started the original folder's existing services and passed 33 non-destructive HT
 ## Product photos and sample cleanup — 28 November 2026
 
 User explicitly requested manually uploaded Admin product photos, blank when absent, and confirmed “Sample products and test transactions; preserve accounts.” Implemented optional validated JPG/PNG uploads stored in MySQL, replacing generated art in the PHP catalog. The installed PHP GD does not support WebP; it is not offered. A private SQL/source backup precedes the one-time authorized cleanup. Removed sample catalog and test sales/payments/items/stock movements/baskets/shift; preserved both accounts, categories and store settings. This specific test-data cleanup does not authorize deleting future completed sales. The original mock prototype and private GitHub source snapshot were not republished.
+
+## Group testing changes — 1 December 2026
+
+User supplied 15 requested refinements. Implemented in three shared-code batches: checkout/navigation; catalog/inventory/photos; staff status/access. The detailed checklist and verification are in [document 19](19-group-testing-changes.md). Existing local MySQL and approved visual direction remain selected.
+
+Implementation defaults: online means a valid authenticated browser heartbeat in the last 90 seconds, refreshed every 30 seconds; passive heartbeats do not keep idle authentication alive. Admin sees expected drawer cash rather than an unmeasured physical count. Deleting staff removes access and Team visibility while retaining any history-linked user row; unused accounts are physically deleted. No existing account was deleted during rollout. The logo navigates to POS without discarding stored work. No GitHub upload is part of this change request.

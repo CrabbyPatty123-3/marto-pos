@@ -91,3 +91,9 @@ Row counts and SHA-256 snapshots for categories, products, shifts, baskets, sale
 ## Product photo update — 28 November 2026
 
 Current results: 44 database regressions, 22 product-photo HTTP checks, 33 pre-cleanup review HTTP checks, and successful fresh 14-table SQL import. Post-cleanup logins for both preserved accounts returned empty catalogs, carts, holds and no active shifts. Chrome inspection on the isolated test server confirmed blank catalog picture areas and the admin file chooser/blank preview layout. Details and limits: [photo and cleanup guide](18-product-photos-and-cleanup.md).
+
+## Group-testing revision — 1 December 2026
+
+Passed on PHP 8.2.4, MySQL 9.5.0 and headless Google Chrome: 45 checkout/database checks, 21 staff/shift checks, 25 browser checks, 14 HTTP presence/access checks, 22 existing photo-upload checks and a fresh 16-table SQL import. Browser review covered 1440 × 1000 desktop and 390 × 844 narrow layout. A desktop product-card clipping issue was caught visually, fixed, and covered by an added bounds assertion. No JavaScript errors occurred in the completed browser workflow. [Detailed evidence and rerun instructions](19-group-testing-changes.md).
+
+Local rollout verified unchanged hashes for all 12 business tables before/after migration and source update. Live Admin login, POS, product form, Inventory, Team, heartbeat and logout returned successfully. The test server was stopped; the local website remains available for group review. Private backup and snapshot paths are recorded in document 19.

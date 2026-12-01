@@ -38,8 +38,9 @@ try {
         session_set_cookie_params(['httponly'=>true,'samesite'=>'Lax','secure'=>secure_cookie(),'path'=>'/']);
         session_start();
         if(isset($_SESSION['user_id']) && (time()-($_SESSION['last_seen']??0)>1800 || time()-($_SESSION['signed_in']??0)>28800)) {
-            $_SESSION=[];session_regenerate_id(true);
+            forget_presence();$_SESSION=[];session_regenerate_id(true);
         }
-        if(isset($_SESSION['user_id']))$_SESSION['last_seen']=time();
+        // Automatic presence checks must not extend the 30-minute idle sign-in timeout.
+        if(isset($_SESSION['user_id']) && !isset($_GET['heartbeat']))$_SESSION['last_seen']=time();
     }
 } catch(Throwable $error){unavailable($error);}

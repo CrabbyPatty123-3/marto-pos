@@ -31,6 +31,12 @@ The local installer generates random private passwords in `work/private/app-acce
 
 For a fresh XAMPP installation, use its PHP executable with these same commands and connect it to standalone MySQL using the configured port. Keep its bundled MariaDB stopped. On macOS the usual executable is `/Applications/XAMPP/xamppfiles/bin/php`; on Windows use the PHP executable under your XAMPP installation. Apache may alternatively serve `app/public` as its document root. That Apache/Windows variant is documented for the course but has not been executed here; the tested setup uses the PHP development server on macOS.
 
+## Group-testing update — 1 December 2026
+
+Cash Enter now opens payment confirmation; press Enter again to save or Esc to cancel. Open a shift to see the catalog. Cards show stock counts/low-stock warnings, contained photos and compact details. Admin can restock from Running low and manage staff presence, drawers and deletion. Function-key shortcuts are removed. Existing store records are preserved. Read [the change guide and tests](docs/19-group-testing-changes.md).
+
+On another existing installation, back up and run `php scripts/migrate.php` after updating source. Fresh setup includes all 16 tables.
+
 ## Knowledge-base index
 
 | Document | Purpose |
@@ -53,6 +59,7 @@ For a fresh XAMPP installation, use its PHP executable with these same commands 
 | [16 · Hosting verification](docs/16-hosting-verification.md) | Security preparation test evidence and deployment limits |
 | [17 · Local quick start](docs/17-local-quick-start.md) | Current start/stop steps, private login locations and where data is stored |
 | [18 · Product photos and cleanup](docs/18-product-photos-and-cleanup.md) | Manual admin photos, blank defaults, private backup and verification |
+| [19 · Group testing changes](docs/19-group-testing-changes.md) | Fifteen requested refinements, migration and verified test coverage |
 
 ## Folder map
 

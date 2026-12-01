@@ -39,8 +39,9 @@ function basket_lines(array $basket): array {
 
 function pos_state(array $user): array {
     $basket = active_basket((int)$user['id']);
+    $shift=active_shift((int)$user['id']);
     return ['basket'=>['id'=>(int)$basket['id'],'version'=>(int)$basket['version'],'token'=>$basket['checkout_token'],'items'=>basket_lines($basket)],
-        'products'=>product_rows(), 'shift'=>active_shift((int)$user['id']),
+        'products'=>$shift?product_rows():[], 'shift'=>$shift,
         'held_count'=>(int)one("SELECT COUNT(*) AS n FROM baskets WHERE user_id=? AND status='held'",[$user['id']])['n'],
         'user'=>['name'=>$user['name'],'role'=>$user['role']], 'csrf'=>csrf()];
 }
@@ -61,6 +62,7 @@ function change_basket(array $user, array $data): void {
         $basket = locked_basket($user,$data);
         $items = json_decode($basket['items_json'], true);
         $operation = $data['operation'] ?? '';
+        if($operation==='add' && !active_shift((int)$user['id'],true)) throw new DomainException('Open your shift before adding products.');
         if ($operation === 'clear') $items = [];
         elseif ($operation === 'review_prices') {
             foreach ($items as &$item) {
@@ -105,6 +107,7 @@ function hold_basket(array $user, array $data): void {
 function resume_basket(array $user, int $id): void {
     transaction(function () use ($user,$id) {
         lock_operator((int)$user['id']);
+        if(!active_shift((int)$user['id'],true)) throw new DomainException('Open your shift before resuming a sale.');
         $target=one("SELECT * FROM baskets WHERE id=? AND user_id=? AND status='held' FOR UPDATE",[$id,$user['id']]);
         if (!$target) throw new DomainException('Held sale not found.');
         $active=one("SELECT * FROM baskets WHERE user_id=? AND status='active' FOR UPDATE",[$user['id']]);

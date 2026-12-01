@@ -42,3 +42,9 @@ The [27 November report](local-review-2026-11-27.txt) records 33 passing HTTP ch
 ## Start with your own products — 28 November 2026
 
 The sample catalog and test transactions have been cleared; the 12-product/3-sale count above is historical. Your accounts, categories and store settings remain. As Admin, open Products → Add product, enter details and optionally choose a JPG/PNG photo. Save, then use Inventory to add stock. Open a new shift before selling. Pictures stay blank until uploaded by Admin. Read [photo and cleanup details](18-product-photos-and-cleanup.md).
+
+## Updating to the group-testing revision — 1 December 2026
+
+The prepared local project has migration 003 applied. On another existing installation, back up its database, update the source and run `php scripts/migrate.php` before using the new app. It adds the presence/retired-account tables without resetting store data. Fresh installations and the clean SQL export already include all 16 tables. Do not import the demo SQL over existing store records.
+
+Refresh any already-open browser page to load the new checkout controls. Function-key shortcuts were removed. Cash received → Enter → review → Enter completes a sale. [Full change guide](19-group-testing-changes.md).

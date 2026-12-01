@@ -7,7 +7,7 @@ const closeIcon = svg('m6 6 12 12 M6 18 18 6');
 const downloadIcon = svg('M12 3v12 m-5-5 5 5 5-5 M4 16v5h16v-5');
 let state = null, busy = false, category = '', search = '', paymentMethod = 'Cash';
 let cash = '', discount = '0', reference = '', confirmed = false, provider = 'GCash';
-let currentReceipt = null, returnFocus = null, toastTimer;
+let currentReceipt = null, returnFocus = null, toastTimer, pendingCheckout = null;
 
 function toast(message) {
   $('#toast').textContent = message;
@@ -76,10 +76,18 @@ function focusKey() {
 
 function renderProducts() {
   const focused=focusKey(), products=filteredProducts();
+  $('#products').classList.toggle('catalog-locked',!state.shift);
+  $('#search').disabled=!state.shift;
+  $('#categories').hidden=!state.shift;
+  if(!state.shift) {
+    $('#results-count').textContent='Shift closed';
+    $('#products').innerHTML='<div class="shift-gate"><span class="eyebrow">READY WHEN YOU ARE</span><h2>Open your shift to begin.</h2><p>Your products will appear here once your opening cash is recorded.</p><a class="primary" href="index.php?page=shifts">Open shift</a></div>';
+    return;
+  }
   $('#results-count').textContent=`${products.length} ${products.length===1?'product':'products'}${search?' found':' in the catalog'}`;
   $('#products').innerHTML=products.length?products.map(p=>{
     const quantity=state.basket.items.find(i=>i.id===Number(p.id))?.qty || 0;
-    return `<button type="button" class="product" data-add="${p.id}" ${!Number(p.stock_qty)||busy?'disabled':''} aria-label="Add ${esc(p.name)}, ${peso(p.price_cents)}, ${p.stock_qty} available"><span class="product-art">${art(p)}${quantity?`<span class="in-cart">${quantity}</span>`:''}</span><span class="product-info"><span class="product-name">${esc(p.name)}</span><span class="product-size">${esc(p.unit_label)}</span><span class="product-bottom"><span class="price">${peso(p.price_cents)}</span>${Number(p.stock_qty)?'<span class="add-circle">+</span>':'<small>Sold out</small>'}</span></span></button>`;
+    return `<button type="button" class="product" data-add="${p.id}" ${!Number(p.stock_qty)||busy?'disabled':''} aria-label="Add ${esc(p.name)}, ${peso(p.price_cents)}, ${p.stock_qty} available"><span class="product-art">${art(p)}${Number(p.stock_qty)<=Number(p.low_stock)?`<span class="stock-warning">${Number(p.stock_qty)===0?'Sold out':'Low stock'}</span>`:''}${quantity?`<span class="in-cart">${quantity}</span>`:''}</span><span class="product-info"><span class="product-name">${esc(p.name)}</span><span class="product-size">${esc(p.unit_label)}</span><span class="product-bottom"><span class="price">${peso(p.price_cents)}</span><span class="stock-count" aria-label="${Number(p.stock_qty)} units in stock" title="Units in stock">${Number(p.stock_qty)}</span></span></span></button>`;
   }).join(''):(state.products.length?'<div class="empty full-grid">No matching products.<br>Try another name or SKU.</div>':`<div class="empty full-grid">Your catalog is empty.<br>${state.user.role==='admin'?'<a href="index.php?page=product_edit">Add your first product</a>':'Ask the administrator to add products.'}</div>`);
   if(focused)$(focused)?.focus({preventScroll:true});
 }
@@ -92,7 +100,7 @@ function totals() {
 
 function renderPayment() {
   const t=totals();
-  $('#payment').innerHTML=`<div class="summary-row"><span>Subtotal</span><span class="mono">${peso(t.subtotal)}</span></div>${state.user.role==='admin'?`<label class="discount-field">Admin discount (₱)<input id="discount" inputmode="decimal" value="${esc(discount)}" aria-label="Admin discount in pesos"></label>`:''}<div class="total-row"><span>Total due</span><span class="mono" id="total-value">${peso(t.total)}</span></div><div class="payment-tabs" role="group" aria-label="Payment method"><button type="button" data-method="Cash" class="${paymentMethod==='Cash'?'active':''}" aria-pressed="${paymentMethod==='Cash'}">${svg('M2 5h20v14H2z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8')}Cash</button><button type="button" data-method="Online" class="${paymentMethod==='Online'?'active':''}" aria-pressed="${paymentMethod==='Online'}">${svg('M7 2h10v20H7z M10 18h4')}Online</button></div>${paymentMethod==='Cash'?`<label class="field-label" for="cash">Cash received</label><div class="cash-input"><span>₱</span><input id="cash" inputmode="decimal" value="${esc(cash)}" autocomplete="off" aria-describedby="change"></div><div class="cash-presets"><button type="button" data-cash="exact">Exact</button>${[100,200,500,1000].map(n=>`<button type="button" data-cash="${n}">₱${n.toLocaleString()}</button>`).join('')}</div><div id="change" class="change-row" aria-live="polite"></div>`:`<div class="online-form"><label><span class="field-label">Payment service</span><select id="provider"><option ${provider==='GCash'?'selected':''}>GCash</option><option ${provider==='Maya'?'selected':''}>Maya</option></select></label><label><span class="field-label">Reference number</span><input id="reference" type="text" maxlength="60" value="${esc(reference)}" placeholder="Enter payment reference"></label><label class="check-label"><input id="confirmed" type="checkbox" ${confirmed?'checked':''}> I checked the payment externally</label><p class="online-note">Recording only. This app does not process or verify a transfer.</p></div>`}<div class="checkout-actions"><button type="button" class="secondary" id="hold-sale" ${!state.basket.items.length||busy?'disabled':''}>Ⅱ Hold</button><button type="button" class="primary" id="complete-sale">Complete sale ${svg('m5 12 4 4L19 6')}</button></div><div class="checkout-foot"><kbd>F4</kbd> Hold &nbsp; <kbd>F8</kbd> Complete &nbsp; <button class="text-btn" type="button" data-help>Shortcuts</button></div>`;
+  $('#payment').innerHTML=`<div class="summary-row"><span>Subtotal</span><span class="mono">${peso(t.subtotal)}</span></div>${state.user.role==='admin'?`<label class="discount-field">Admin discount (₱)<input id="discount" inputmode="decimal" value="${esc(discount)}" aria-label="Admin discount in pesos"></label>`:''}<div class="total-row"><span>Total due</span><span class="mono" id="total-value">${peso(t.total)}</span></div><div class="payment-tabs" role="group" aria-label="Payment method"><button type="button" data-method="Cash" class="${paymentMethod==='Cash'?'active':''}" aria-pressed="${paymentMethod==='Cash'}">${svg('M2 5h20v14H2z M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8')}Cash</button><button type="button" data-method="Online" class="${paymentMethod==='Online'?'active':''}" aria-pressed="${paymentMethod==='Online'}">${svg('M7 2h10v20H7z M10 18h4')}Online</button></div>${paymentMethod==='Cash'?`<label class="field-label" for="cash">Cash received</label><div class="cash-input"><span>₱</span><input id="cash" inputmode="decimal" value="${esc(cash)}" autocomplete="off" aria-describedby="change"></div><div class="cash-presets"><button type="button" data-cash="exact">Exact</button>${[100,200,500,1000].map(n=>`<button type="button" data-cash="${n}">₱${n.toLocaleString()}</button>`).join('')}</div><div id="change" class="change-row" aria-live="polite"></div>`:`<div class="online-form"><label><span class="field-label">Payment service</span><select id="provider"><option ${provider==='GCash'?'selected':''}>GCash</option><option ${provider==='Maya'?'selected':''}>Maya</option></select></label><label><span class="field-label">Reference number</span><input id="reference" type="text" maxlength="60" value="${esc(reference)}" placeholder="Enter payment reference"></label><label class="check-label"><input id="confirmed" type="checkbox" ${confirmed?'checked':''}> I checked the payment externally</label><p class="online-note">Recording only. This app does not process or verify a transfer.</p></div>`}<div class="checkout-actions"><button type="button" class="secondary" id="hold-sale" ${!state.basket.items.length||busy?'disabled':''}>Ⅱ Hold</button><button type="button" class="primary" id="complete-sale">Complete sale ${svg('m5 12 4 4L19 6')}</button></div><div class="checkout-foot"><kbd>Enter</kbd> Review payment &nbsp; <button class="text-btn" type="button" data-help>Shortcuts</button></div>`;
   updatePayment();
 }
 
@@ -143,7 +151,17 @@ function showModal(title,content,tools='') {
   if(!$('#modal').open)$('#modal').showModal();
 }
 
-function closeModal() {$('#modal').close();if(returnFocus?.isConnected)returnFocus.focus();}
+function closeModal() {pendingCheckout=null;$('#modal').close();if(returnFocus?.isConnected)returnFocus.focus();}
+
+function confirmCheckout() {
+  if(busy||!state||$('#modal').open)return;
+  updatePayment();
+  if($('#complete-sale').disabled) {toast('Open a shift, review your basket and enter a valid payment first.');return;}
+  pendingCheckout={method:paymentMethod==='Cash'?'Cash':provider,cash,discount,reference,confirmed};
+  const total=totals().total;
+  showModal('Complete this sale?',`<p class="modal-copy">Review the payment before saving the sale.</p><div class="confirm-totals"><div class="list-row"><span>Total due</span><strong>${peso(total)}</strong></div><div class="list-row"><span>Payment</span><strong>${esc(pendingCheckout.method)}</strong></div>${paymentMethod==='Cash'?`<div class="list-row"><span>Cash received</span><strong>${peso(parseAmount(cash))}</strong></div><div class="list-row"><span>Change to return</span><strong>${peso(parseAmount(cash)-total)}</strong></div>`:`<div class="list-row"><span>Reference</span><strong>${esc(reference)}</strong></div>`}</div><div class="modal-actions"><button type="button" class="secondary" data-close>Keep editing</button><button type="button" class="primary" data-confirm-sale>Confirm sale</button></div><p class="notice">Press Enter to confirm, or Esc to keep editing.</p>`);
+  $('[data-confirm-sale]').focus();
+}
 
 function receiptMarkup(s) {
   return `<article class="receipt"><div class="receipt-brand">${esc(s.store_snapshot)}</div><div class="receipt-center">${esc(s.address_snapshot)}<br>DEMO SALES RECORD · NOT AN OFFICIAL INVOICE</div><div class="receipt-rule"></div><div>${esc(s.number)} · ${esc(s.local_date)}<br>Cashier: ${esc(s.cashier_snapshot)}</div><div class="receipt-rule"></div>${s.items.map(i=>`<div class="receipt-line"><span>${esc(i.name_snapshot)}<br><small>${i.quantity} × ${peso(i.unit_price_cents)}${Number(i.discount_cents)?`<br>Discount ${peso(i.discount_cents)}`:''}</small></span><span>${peso(i.line_total_cents)}</span></div>`).join('')}<div class="receipt-rule"></div><div class="receipt-line"><span>Subtotal</span><span>${peso(s.subtotal_cents)}</span></div>${Number(s.discount_cents)?`<div class="receipt-line"><span>Discount</span><span>−${peso(s.discount_cents)}</span></div>`:''}<div class="receipt-line receipt-total"><span>TOTAL</span><span>${peso(s.total_cents)}</span></div><div class="receipt-line"><span>${esc(s.method)}</span><span>${peso(s.tendered_cents)}</span></div>${s.method==='Cash'?`<div class="receipt-line"><span>Change</span><span>${peso(s.change_cents)}</span></div>`:`<p>Reference: ${esc(s.reference)}</p>`}${s.returns.length?`<div class="receipt-rule"></div><strong>Recorded refunds</strong>${s.returns.map(r=>`<div class="receipt-line"><span>${r.quantity} × ${esc(r.name_snapshot)}<br><small>${esc(r.item_condition)}</small></span><span>${peso(r.refund_cents)}</span></div>`).join('')}`:''}<div class="receipt-rule"></div><div class="receipt-center">Good things, every day.<br>Thank you for dropping by.</div></article>`;
@@ -171,7 +189,15 @@ document.addEventListener('click',event=>{
   if(button.hasAttribute('data-print'))return window.print();
   if(button.dataset.download)return downloadReceipt(button.dataset.download);
   if(button.hasAttribute('data-reload'))return loadState();
-  if(button.hasAttribute('data-help'))return showModal('A few handy shortcuts','<div class="shortcut-list"><span>Search products</span><kbd>F2 or /</kbd><span>Add first available result</span><kbd>Enter in search</kbd><span>Hold sale</span><kbd>F4</kbd><span>Focus cash received</span><kbd>F6</kbd><span>Complete valid sale</span><kbd>F8</kbd><span>Close dialog</span><kbd>Esc</kbd></div><p class="notice">Some keyboards require Fn. Your basket is saved after each change. All completed sales are checked and stored by the server.</p>');
+  if(button.hasAttribute('data-help'))return showModal('Keyboard shortcuts','<div class="shortcut-list"><span>Search products</span><kbd>/</kbd><span>Add first available result</span><kbd>Enter in search</kbd><span>Review cash payment</span><kbd>Enter in cash</kbd><span>Confirm reviewed payment</span><kbd>Enter</kbd><span>Close dialog</span><kbd>Esc</kbd></div>');
+  if(button.dataset.restock) {
+    showModal('Add stock',`<p class="modal-copy">${esc(button.dataset.name)}</p><form method="post" action="index.php?page=inventory"><input type="hidden" name="action" value="stock"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="product_id" value="${Number(button.dataset.restock)}"><input type="hidden" name="direction" value="add"><label class="form-field">Quantity<input name="quantity" type="number" min="1" max="1000000" required></label><label class="form-field">Reason<input name="reason" maxlength="180" placeholder="e.g. Delivery" required></label><div class="modal-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary" type="submit">Add stock</button></div></form>`);
+    $('#modal [name="quantity"]').focus();return;
+  }
+  if(button.dataset.deleteStaff) {
+    showModal('Delete staff account?',`<p class="modal-copy">Delete access for <strong>${esc(button.dataset.name)}</strong>? This removes the account from Team. Existing sales, shift records and saved baskets remain in history. An open shift must be closed first.</p><form method="post" action="index.php?page=users"><input type="hidden" name="action" value="delete_staff"><input type="hidden" name="id" value="${Number(button.dataset.deleteStaff)}"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="confirm" value="yes"><div class="modal-actions"><button type="button" class="secondary" data-close>Keep account</button><button class="danger" type="submit">Delete staff account</button></div></form>`);return;
+  }
+  if(button.hasAttribute('data-confirm-sale') && pendingCheckout) {const payment=pendingCheckout;closeModal();return mutate('checkout',payment);}
   if(!state)return;
   if(button.hasAttribute('data-category')){category=button.dataset.category;render();return;}
   if(button.dataset.add)return mutate('basket',{operation:'add',product_id:Number(button.dataset.add)});
@@ -180,7 +206,7 @@ document.addEventListener('click',event=>{
   if(button.dataset.method){paymentMethod=button.dataset.method;renderPayment();$(`[data-method="${paymentMethod}"]`).focus();return;}
   if(button.dataset.cash){cash=button.dataset.cash==='exact'?(Math.max(0,totals().total)/100).toFixed(2):button.dataset.cash;$('#cash').value=cash;updatePayment();return;}
   if(button.id==='hold-sale')return mutate('hold');
-  if(button.id==='complete-sale')return mutate('checkout',{method:paymentMethod==='Cash'?'Cash':provider,cash,discount,reference,confirmed});
+  if(button.id==='complete-sale')return confirmCheckout();
   if(button.id==='clear-cart'&&state.basket.items.length)return showModal('Clear this basket?','<p class="modal-copy">Remove the items in your current basket? Completed and held sales remain saved.</p><div class="modal-actions"><button type="button" class="secondary" data-close>Keep working</button><button type="button" class="primary" data-confirm-clear>Clear basket</button></div>');
   if(button.hasAttribute('data-confirm-clear')){closeModal();return mutate('basket',{operation:'clear'});}
 });
@@ -196,14 +222,41 @@ document.addEventListener('change',event=>{
   if(event.target.id==='provider'){provider=event.target.value;updatePayment();}
 });
 document.addEventListener('keydown',event=>{
+  // Holding Enter must never turn one key press into both review and confirmation.
+  if(event.key==='Enter' && event.repeat) {event.preventDefault();return;}
   if(!state||$('#modal').open||event.metaKey||event.ctrlKey||event.altKey)return;
   const typing=['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName);
-  if(event.key==='F2'||(event.key==='/'&&!typing)){event.preventDefault();$('#search').focus();$('#search').select();}
+  if(event.key==='/'&&!typing){event.preventDefault();$('#search').focus();$('#search').select();}
   else if(event.key==='Enter'&&event.target.id==='search'){event.preventDefault();const p=filteredProducts().find(p=>Number(p.stock_qty)>0);if(p)mutate('basket',{operation:'add',product_id:Number(p.id)});}
-  else if(event.key==='F4'){event.preventDefault();$('#hold-sale')?.click();}
-  else if(event.key==='F6'){event.preventDefault();paymentMethod='Cash';renderPayment();$('#cash').focus();$('#cash').select();}
-  else if(event.key==='F8'){event.preventDefault();if($('#complete-sale').disabled)toast('Open a shift, review your basket and enter a valid payment first.');else $('#complete-sale').click();}
-  else if(event.key==='?'&&!typing){event.preventDefault();$('[data-help]')?.click();}
+  else if(event.key==='Enter'&&event.target.id==='cash'){event.preventDefault();confirmCheckout();}
 });
+$('#modal')?.addEventListener('cancel',event=>{event.preventDefault();closeModal();});
+// Heartbeats report presence, but do not renew the server's idle authentication timeout.
+let heartbeatBusy=false;
+async function heartbeat() {
+  if(heartbeatBusy)return;
+  heartbeatBusy=true;
+  try {
+    const result=await request('api.php?heartbeat=1',{action:'heartbeat',csrf:document.body.dataset.csrf,team:document.body.dataset.page==='users'});
+    if(result.team) {
+      document.querySelectorAll('[data-team-user]').forEach(row=>{
+        const staff=result.team.find(u=>Number(u.id)===Number(row.dataset.teamUser));
+        if(!staff) {row.remove();return;}
+        const presence=row.querySelector('[data-presence]');
+        presence.textContent=Number(staff.online)?'Online':'Offline';
+        presence.classList.toggle('muted',!Number(staff.online));
+        row.querySelector('[data-drawer]').textContent=staff.drawer;
+      });
+      $('#team-freshness').textContent='Updated just now · Checks every 30 seconds. Online requires a heartbeat within the last 90 seconds. Drawer amounts are expected cash.';
+    }
+  } catch(error) {
+    if($('#team-freshness')) {
+      $('#team-freshness').textContent='Status could not be refreshed. '+error.message;
+      document.querySelectorAll('[data-presence]').forEach(el=>{el.textContent='Unknown';el.classList.add('muted');});
+      document.querySelectorAll('[data-drawer]').forEach(el=>el.textContent='Unavailable');
+    }
+  } finally {heartbeatBusy=false;}
+}
+if(document.body.dataset.csrf) {setInterval(heartbeat,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)heartbeat();});}
 $('#modal')?.addEventListener('click',event=>{if(event.target===$('#modal')){const r=$('#modal').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)closeModal();}});
 if(document.body.dataset.page==='pos')loadState();

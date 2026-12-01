@@ -83,3 +83,7 @@ Record date, environment/versions, build identifier, starting fixture, steps, ex
 ## Product-photo and cleanup verification — 28 November 2026
 
 Executed 22 upload HTTP checks on isolated marto_test, 44 existing database regressions, a fresh 14-table SQL import, and 33 existing review HTTP checks before cleanup. See [current photo/cleanup record](18-product-photos-and-cleanup.md) for evidence and post-cleanup checks. The old HTTP suite assumes sample receipt #1 and is not a clean-store smoke test; do not reimport samples into marto_v1 merely to satisfy that fixture.
+
+## Group-testing revision — 1 December 2026
+
+Executed: 45 checkout/database regressions; 21 staff/shift database checks; 25 browser checks; 14 HTTP session/access checks; 22 photo-upload HTTP checks; fresh 16-table SQL import with a cash checkout. All used `marto_test`, not live store records. See [document 19](19-group-testing-changes.md) for commands, per-request coverage, visual evidence and limitations. Existing earlier counts remain dated milestone evidence.
