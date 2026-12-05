@@ -93,3 +93,7 @@ POS System (School Proj)/
 Read [hosting and privacy](docs/15-hosting-and-privacy.md) before deployment. Old local project ZIPs are archived under `work/private/legacy-artifacts`; do not deploy them. Public hosting and its database still require configuration and verification.
 
 Complete team/section details, proposal/manuscript and classroom demonstration using the existing templates. Assignment requirements come from the PDF; v1 implementation defaults are documented separately from explicit user decisions.
+
+## Date grouping and password controls — 5 December 2026
+
+Transactions and Dashboard recent transactions now have clear Philippine-date dividers, newest first. Sign-in and registration password fields have independent eye buttons to show/hide the typed value. Passwords start hidden. Refresh the browser to load the controls. No database migration is needed. [Verification](docs/14-verification.md#date-grouping-and-password-controls--5-december-2026).

@@ -87,3 +87,7 @@ Executed 22 upload HTTP checks on isolated marto_test, 44 existing database regr
 ## Group-testing revision — 1 December 2026
 
 Executed: 45 checkout/database regressions; 21 staff/shift database checks; 25 browser checks; 14 HTTP session/access checks; 22 photo-upload HTTP checks; fresh 16-table SQL import with a cash checkout. All used `marto_test`, not live store records. See [document 19](19-group-testing-changes.md) for commands, per-request coverage, visual evidence and limitations. Existing earlier counts remain dated milestone evidence.
+
+## Focused UI verification — 5 December 2026
+
+Twelve rendered-view/browser checks passed for transaction date dividers and password visibility; PHP/JavaScript syntax passed. See [verification details](14-verification.md#date-grouping-and-password-controls--5-december-2026). This targeted pass did not rerun unrelated checkout or database suites.

@@ -106,3 +106,7 @@ User explicitly requested manually uploaded Admin product photos, blank when abs
 User supplied 15 requested refinements. Implemented in three shared-code batches: checkout/navigation; catalog/inventory/photos; staff status/access. The detailed checklist and verification are in [document 19](19-group-testing-changes.md). Existing local MySQL and approved visual direction remain selected.
 
 Implementation defaults: online means a valid authenticated browser heartbeat in the last 90 seconds, refreshed every 30 seconds; passive heartbeats do not keep idle authentication alive. Admin sees expected drawer cash rather than an unmeasured physical count. Deleting staff removes access and Team visibility while retaining any history-linked user row; unused accounts are physically deleted. No existing account was deleted during rollout. The logo navigates to POS without discarding stored work. No GitHub upload is part of this change request.
+
+## Date dividers and password visibility — 5 December 2026
+
+User requested separated dates in Recent transactions and a working password eye icon. Implemented shared date groups on Dashboard and Transactions, plus eye buttons on login and both registration password inputs. Date filtering is interpreted as the requested dividers; no extra date-picker workflow added. No schema change, stored-data modification or GitHub push.

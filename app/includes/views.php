@@ -29,6 +29,11 @@ function form_start(string $action,bool $multipart=false): void {
 }
 
 function input_field(string $label,string $name,mixed $value='',string $type='text',string $attributes=''): void {
+    if ($type==='password') {
+        $id='field-'.$name;
+        echo '<div class="form-field"><label for="'.e($id).'">'.e($label).'</label><div class="password-field"><input id="'.e($id).'" type="password" name="'.e($name).'" value="'.e($value).'" '.$attributes.'><button type="button" class="password-toggle" data-password-toggle="'.e($id).'" data-label="'.e(strtolower($label)).'" aria-controls="'.e($id).'" aria-label="Show '.e(strtolower($label)).'" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="eye-slash" d="m3 3 18 18"/></svg></button></div></div>';
+        return;
+    }
     echo '<label class="form-field"><span>'.e($label).'</span><input type="'.e($type).'" name="'.e($name).'" value="'.e($value).'" '.$attributes.'></label>';
 }
 
@@ -135,7 +140,20 @@ function render_held(array $user): void {
     ?><section class="page-content"><?php page_heading('A little pause.',count($rows).' held sales · Ready when your customer is.','<a class="secondary" href="index.php?page=pos">Back to sale</a>'); ?><div class="held-grid"><?php foreach($rows as $b): $lines=basket_lines($b); ?><article class="held-card"><span class="eyebrow">HOLD-<?=e($b['id'])?></span><h2><?=count($lines)?> product lines</h2><p><?=stamp($b['updated_at'])?></p><?php foreach($lines as $i): ?><p><?=e($i['qty'].' × '.$i['name'])?></p><?php endforeach; ?><p class="mono"><?=money(array_sum(array_map(fn($i)=>$i['qty']*$i['price'],$lines)))?></p><?php form_start('resume'); ?><input type="hidden" name="id" value="<?=$b['id']?>"><button class="primary full">Resume sale</button></form></article><?php endforeach; ?></div><?php if(!$rows): ?><div class="empty">No held sales yet. Use Hold at checkout to save a basket for later.</div><?php endif; ?><p class="notice">Your current basket is held automatically when you resume another. Prices and stock are checked again before checkout. Held sales do not reserve stock.</p></section><?php
 }
 
-function sales_table(array $rows,bool $admin=false): void { ?><div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Cashier</th><th>Payment</th><th>Original total</th><th>Receipt</th></tr></thead><tbody><?php foreach($rows as $s): ?><tr><td><span class="mono"><?=receipt_number((int)$s['id'])?></span><small><?=stamp($s['created_at'])?></small></td><td><?=e($s['cashier_snapshot'])?></td><td><?=e($s['method'])?></td><td class="mono"><?=money((int)$s['total_cents'])?></td><td><a class="table-btn receipt-link" href="index.php?page=receipt&amp;id=<?=$s['id']?>" data-receipt="<?=$s['id']?>">View receipt</a></td></tr><?php endforeach; if(!$rows): ?><tr><td colspan="5" class="empty">No completed sales yet.</td></tr><?php endif; ?></tbody></table></div><?php }
+function sales_table(array $rows,bool $admin=false): void {
+    // Group the displayed rows by the same Manila calendar date used on receipts.
+    $groups=[];
+    foreach($rows as $sale) {
+        $local=(new DateTimeImmutable($sale['created_at'],new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Asia/Manila'));
+        $day=$local->format('Y-m-d');
+        $groups[$day]['label']=$local->format('l, F j, Y');
+        $groups[$day]['sales'][]=$sale;
+    }
+    ?><div class="table-wrap"><table><thead><tr><th>Transaction</th><th>Cashier</th><th>Payment</th><th>Original total</th><th>Receipt</th></tr></thead>
+<?php foreach($groups as $day=>$group): ?><tbody class="transaction-day"><tr class="transaction-date"><th colspan="5" scope="rowgroup"><time datetime="<?=e($day)?>"><?=e($group['label'])?></time></th></tr>
+<?php foreach($group['sales'] as $s): ?><tr><td><span class="mono"><?=receipt_number((int)$s['id'])?></span><small><?=stamp($s['created_at'])?></small></td><td><?=e($s['cashier_snapshot'])?></td><td><?=e($s['method'])?></td><td class="mono"><?=money((int)$s['total_cents'])?></td><td><a class="table-btn receipt-link" href="index.php?page=receipt&amp;id=<?=$s['id']?>" data-receipt="<?=$s['id']?>">View receipt</a></td></tr><?php endforeach; ?></tbody><?php endforeach; ?>
+<?php if(!$rows): ?><tbody><tr><td colspan="5" class="empty">No completed sales yet.</td></tr></tbody><?php endif; ?></table></div><?php
+}
 
 function render_transactions(array $user): void {
     $q=is_string($_GET['q']??null)?trim($_GET['q']):'';
@@ -143,7 +161,7 @@ function render_transactions(array $user): void {
     $params=[]; $where=[];
     if($user['role']!=='admin'){$where[]='s.cashier_id=?';$params[]=$user['id'];}
     if($q!==''){$where[]='s.id=?';$params[]=$id;}
-    $sql='SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY s.id DESC LIMIT 100';
+    $sql='SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id'.($where?' WHERE '.implode(' AND ',$where):'').' ORDER BY s.created_at DESC,s.id DESC LIMIT 100';
     ?><section class="page-content"><?php page_heading('Transactions.',$user['role']==='admin'?'All cashiers · Latest 100 sales':'Your completed sales · Latest 100'); ?><form class="filter-bar" method="get"><input type="hidden" name="page" value="transactions"><label class="search-box"><?=icon('search')?><input name="q" aria-label="Receipt number" placeholder="Search receipt number, e.g. MT-000001" value="<?=e($q)?>"></label><button class="secondary">Search</button></form><?php sales_table(query($sql,$params)->fetchAll()); ?><p class="notice">Receipts preserve original sale values. Refunds are shown separately on each receipt.</p></section><?php
 }
 
@@ -173,5 +191,5 @@ function render_dashboard(): void {
     $range=[$start->format('Y-m-d H:i:s'),$end->format('Y-m-d H:i:s')];
     $s=one('SELECT COUNT(*) AS n,COALESCE(SUM(total_cents),0) AS gross FROM sales WHERE created_at>=? AND created_at<?',$range);
     $r=one('SELECT COALESCE(SUM(refund_cents),0) AS refunds FROM returns WHERE created_at>=? AND created_at<?',$range);
-    ?><section class="page-content"><?php page_heading('The day, at a glance.','Admin overview · '.(new DateTimeImmutable('now',$tz))->format('M j, Y').' · Asia/Manila'); ?><div class="stats"><article class="stat"><p>Sales after discounts</p><div class="large-number"><?=money((int)$s['gross'])?></div><small>Completed today, before refunds</small></article><article class="stat"><p>Transactions</p><div class="large-number"><?=str_pad((string)$s['n'],2,'0',STR_PAD_LEFT)?></div><small>Completed today</small></article><article class="stat"><p>Net activity</p><div class="large-number"><?=money((int)$s['gross']-(int)$r['refunds'])?></div><small><?=money((int)$r['refunds'])?> refunded today</small></article></div><h2 class="table-title">Recent transactions</h2><?php sales_table(query('SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id ORDER BY s.id DESC LIMIT 8')->fetchAll(),true); ?><p class="notice">Totals reflect saved local records. Refunds are counted on the day they are recorded, even when the original sale was earlier.</p></section><?php
+    ?><section class="page-content"><?php page_heading('The day, at a glance.','Admin overview · '.(new DateTimeImmutable('now',$tz))->format('M j, Y').' · Asia/Manila'); ?><div class="stats"><article class="stat"><p>Sales after discounts</p><div class="large-number"><?=money((int)$s['gross'])?></div><small>Completed today, before refunds</small></article><article class="stat"><p>Transactions</p><div class="large-number"><?=str_pad((string)$s['n'],2,'0',STR_PAD_LEFT)?></div><small>Completed today</small></article><article class="stat"><p>Net activity</p><div class="large-number"><?=money((int)$s['gross']-(int)$r['refunds'])?></div><small><?=money((int)$r['refunds'])?> refunded today</small></article></div><h2 class="table-title">Recent transactions</h2><?php sales_table(query('SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id ORDER BY s.created_at DESC,s.id DESC LIMIT 8')->fetchAll(),true); ?><p class="notice">Totals reflect saved local records. Refunds are counted on the day they are recorded, even when the original sale was earlier.</p></section><?php
 }

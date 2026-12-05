@@ -99,3 +99,9 @@ CAT-03: Only Admin can manually upload, replace or remove an optional product ph
 - AUTH-03: Distinguish account status from online presence. Heartbeats every 30 seconds mark individual sessions online for up to 90 seconds. Automatic checks do not renew the 30-minute idle login timeout. Admin sees staff drawer Open/Closed and expected cash.
 - AUTH-04: Correct credentials for a disabled account show Account Disabled. Admin can confirm staff deletion; protect Admin accounts and open shifts and preserve business history.
 - UI-01: Remove F2/F4/F6/F8 actions. Retain slash, Enter in search and Esc; add the two-step cash Enter workflow.
+
+## Review refinements — confirmed 5 December 2026
+
+POS-11: Group transaction lists, including Dashboard recent transactions, under clear calendar-date dividers using Asia/Manila; newest records first. The request for date filtering is implemented as the explicitly described visual grouping, preserving receipt search and role-based visibility.
+
+AUTH-05: Sign-in Password and registration Password/Confirm password have independent accessible show/hide eye buttons. Default to masked text; toggling preserves the entered value and does not submit the form.

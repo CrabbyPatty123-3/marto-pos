@@ -182,7 +182,18 @@ function downloadReceipt(id) {
   document.body.append(link);link.click();link.remove();
 }
 
+// Reveal controls only when the script can make them work; passwords start masked.
+document.querySelectorAll('[data-password-toggle]').forEach(button=>{button.hidden=false;});
 document.addEventListener('click',event=>{
+  const toggle=event.target.closest('[data-password-toggle]');
+  if(toggle) {
+    const input=document.getElementById(toggle.dataset.passwordToggle);
+    const reveal=input.type==='password';
+    input.type=reveal?'text':'password';
+    toggle.setAttribute('aria-pressed',String(reveal));
+    toggle.setAttribute('aria-label',`${reveal?'Hide':'Show'} ${toggle.dataset.label}`);
+    return;
+  }
   const receiptLink=event.target.closest('[data-receipt]');if(receiptLink){event.preventDefault();openReceipt(receiptLink.dataset.receipt);return;}
   const button=event.target.closest('button');if(!button||button.disabled)return;
   if(button.hasAttribute('data-close'))return closeModal();

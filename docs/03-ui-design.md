@@ -85,3 +85,7 @@ The PHP catalog now uses only admin-uploaded photos. Keep the rounded card and i
 ## Group review refinements — 1 December 2026
 
 Use a central Open shift callout instead of products until the operator opens a shift. Product cards show a numeric stock count, a text Low stock/Sold out badge, and no plus icon. Fit photos without cropping or stretching (`object-fit: contain`) with internal padding. Keep a compact text area with fully visible product name, size, price and stock. New product price is a placeholder rather than a prefilled zero. Restocking and sale confirmation use the existing rounded dialog and palette.
+
+## Date groups and eye controls — 5 December 2026
+
+Transaction tables use sage full-width date header rows with petrol text and a porcelain gap between days. Display weekday and full date in Asia/Manila. Keep receipt controls and individual timestamps. Password inputs place a keyboard-operable eye icon inside the right edge; the slash and accessible Show/Hide label reflect visibility. Passwords remain hidden by default, and the toggle is hidden if JavaScript cannot initialize it.

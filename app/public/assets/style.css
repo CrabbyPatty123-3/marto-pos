@@ -40,3 +40,11 @@ a{color:inherit;text-underline-offset:3px}.primary,.secondary,.table-btn{text-de
 .categories[hidden]{display:none}
 
 .product-grid{grid-auto-rows:minmax(240px,max-content)}.product{min-height:240px}
+
+/* Date sections and password visibility use the existing sage/petrol palette. */
+.transaction-date th{background:var(--sage);color:var(--petrol);font-size:14px;font-weight:650;letter-spacing:0;text-transform:none;padding:14px 17px;border-top:2px solid #B8C4AF;border-bottom:1px solid #C3CEBB;white-space:normal}
+.transaction-day + .transaction-day .transaction-date th{border-top:10px solid var(--porcelain)}
+.password-field{position:relative}.password-field input{padding-right:52px}
+.password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:42px;height:40px;padding:10px;display:grid;place-items:center;background:transparent;border:0;border-radius:7px;color:var(--petrol)}
+.password-toggle[hidden]{display:none}.password-toggle:active:not(:disabled){transform:translateY(-50%)}
+.password-toggle:hover{background:var(--sage)}.password-toggle .eye-slash{display:none}.password-toggle[aria-pressed="true"] .eye-slash{display:block}
