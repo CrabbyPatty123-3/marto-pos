@@ -112,3 +112,9 @@ Log diagnostic details securely. Show friendly messages for missing records, dup
 ## Proposed verification before selecting the environment
 
 Test the installed PHP's database driver against the chosen database: connect, create a disposable test table, run a prepared query, commit/rollback and verify Unicode/centavo handling. These writes are a future setup task; this knowledge-base pass only checked installed executable versions and modules.
+
+## Management reports and transactions — 6 December 2026
+
+Current PHP uses one request-scoped nonpersistent PDO connection, native prepared statements, integer centavos and 16 InnoDB tables. The shared transaction wrapper begins, commits on success and rolls back on Throwable; accidental nesting is rejected. Checkout/returns/stock/photo changes, basket transitions, shifts and staff lifecycle already use it. Category deletion now also locks/checks/deletes atomically. Checkout adds a guarded stock deduction.
+
+Dashboard uses allowlisted GET filters and a short read transaction for a consistent report snapshot. UTC bounds represent Manila calendar dates. PDO is released by PHP when the request ends, after session shutdown; commit/rollback release row locks. Safe logging remains at request boundaries, and the checkout API does not claim rollback after an uncertain post-commit response. See [the full implementation audit](21-management-reports-and-transactions.md).

@@ -1,0 +1,9 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+RewriteEngine On
+# Private paths and unknown files are never routed to the application.
+RewriteRule ^private(?:/|$) - [F,L,NC]
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
+RewriteRule ^(?:index\.php|api\.php|receipt-image\.php|product-photo\.php|robots\.txt|assets/(?:app\.js|style\.css))?$ - [L]
+RewriteRule ^ - [F,L]

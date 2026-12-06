@@ -66,13 +66,17 @@ function one(string $sql, array $params = []): ?array {
 
 // All related sale/stock changes use this wrapper, including rollback on failure.
 function transaction(callable $operation): mixed {
-    db()->beginTransaction();
+    // db() is request-scoped: every query uses this same nonpersistent PDO connection.
+    $connection = db();
+    if ($connection->inTransaction()) throw new LogicException('Nested transactions are not supported.');
+    $connection->beginTransaction();
     try {
         $result = $operation();
-        db()->commit();
+        $connection->commit(); // PDO sends COMMIT only after every operation succeeds.
         return $result;
     } catch (Throwable $error) {
-        if (db()->inTransaction()) db()->rollBack();
+        if ($connection->inTransaction()) $connection->rollBack(); // SQL ROLLBACK releases row locks.
+        // The request handler logs technical failures and returns a safe message.
         throw $error;
     }
 }
@@ -175,4 +179,68 @@ function team_status(array $user): array {
     }
     unset($row);
     return $rows;
+}
+
+// GET filters are allowlisted; SQL fragments always come from source code, never a URL.
+function filter_choice(array $input,string $key,array $options,string $default='all'): string {
+    $value=$input[$key]??$default;
+    if (!is_string($value) || !array_key_exists($value,$options)) throw new DomainException('Choose a valid '.str_replace('_',' ',$key).' filter.');
+    return $value;
+}
+
+function report_periods(): array {
+    return ['today'=>'Today','yesterday'=>'Yesterday','this_week'=>'This week','last_week'=>'Last week','this_month'=>'This month','last_month'=>'Last month','custom'=>'Custom dates'];
+}
+
+function report_range(array $input,?DateTimeImmutable $now=null): array {
+    $tz=new DateTimeZone('Asia/Manila');
+    $today=($now??new DateTimeImmutable('now',$tz))->setTimezone($tz)->setTime(0,0);
+    $period=filter_choice($input,'period',report_periods(),'today');
+    $monday=$today->modify('-'.((int)$today->format('N')-1).' days');
+    $month=$today->modify('first day of this month');
+    [$from,$until]=match($period) {
+        'today'=>[$today,$today->modify('+1 day')],
+        'yesterday'=>[$today->modify('-1 day'),$today],
+        'this_week'=>[$monday,$monday->modify('+7 days')],
+        'last_week'=>[$monday->modify('-7 days'),$monday],
+        'this_month'=>[$month,$month->modify('+1 month')],
+        'last_month'=>[$month->modify('-1 month'),$month],
+        default=>[$today,$today->modify('+1 day')],
+    };
+    if ($period==='custom') {
+        $dates=[];
+        foreach (['from','to'] as $key) {
+            $value=$input[$key]??'';
+            $date=is_string($value)?DateTimeImmutable::createFromFormat('!Y-m-d',$value,$tz):false;
+            if (!$date || $date->format('Y-m-d')!==$value || $date->format('Y')<'2000' || $date->format('Y')>'2100') throw new DomainException('Enter valid report dates between 2000 and 2100.');
+            $dates[]=$date;
+        }
+        [$from,$last]=$dates;
+        if ($last<$from || (int)$from->diff($last)->days>365) throw new DomainException('Choose an end date on or after the start, covering at most 366 days.');
+        $until=$last->modify('+1 day');
+    }
+    return ['period'=>$period,'from'=>$from->format('Y-m-d'),'to'=>$until->modify('-1 day')->format('Y-m-d'),
+        'start'=>$from->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
+        'end'=>$until->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')];
+}
+
+function sales_report(array $range,string $payment): array {
+    $payment=filter_choice(['payment'=>$payment],'payment',['all'=>'All','cash'=>'Cash','online'=>'Online']);
+    // A short read transaction keeps the totals, daily rows and receipts on one snapshot.
+    return transaction(function() use($range,$payment) {
+        $saleMethod=match($payment) {'cash'=>" AND p.method='Cash'",'online'=>" AND p.method IN ('GCash','Maya')",default=>''};
+        $refundMethod=match($payment) {'cash'=>" AND method='Cash'",'online'=>" AND method IN ('GCash','Maya')",default=>''};
+        $params=[$range['start'],$range['end']];
+        $sales=query("SELECT DATE(DATE_ADD(s.created_at,INTERVAL 8 HOUR)) AS day,COUNT(*) AS count,SUM(s.total_cents) AS sales FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.created_at>=? AND s.created_at<?$saleMethod GROUP BY day",$params)->fetchAll();
+        $refunds=query("SELECT DATE(DATE_ADD(created_at,INTERVAL 8 HOUR)) AS day,SUM(refund_cents) AS refunds FROM returns WHERE created_at>=? AND created_at<?$refundMethod GROUP BY day",$params)->fetchAll();
+        $days=[];
+        foreach ($sales as $row) $days[$row['day']]=['count'=>(int)$row['count'],'sales'=>(int)$row['sales'],'refunds'=>0];
+        foreach ($refunds as $row) {
+            $days[$row['day']]??=['count'=>0,'sales'=>0,'refunds'=>0];
+            $days[$row['day']]['refunds']=(int)$row['refunds'];
+        }
+        krsort($days);
+        $recent=query("SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.created_at>=? AND s.created_at<?$saleMethod ORDER BY s.created_at DESC,s.id DESC LIMIT 8",$params)->fetchAll();
+        return ['days'=>$days,'count'=>array_sum(array_column($days,'count')),'sales'=>array_sum(array_column($days,'sales')),'refunds'=>array_sum(array_column($days,'refunds')),'recent'=>$recent];
+    });
 }

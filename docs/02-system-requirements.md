@@ -105,3 +105,15 @@ CAT-03: Only Admin can manually upload, replace or remove an optional product ph
 POS-11: Group transaction lists, including Dashboard recent transactions, under clear calendar-date dividers using Asia/Manila; newest records first. The request for date filtering is implemented as the explicitly described visual grouping, preserving receipt search and role-based visibility.
 
 AUTH-05: Sign-in Password and registration Password/Confirm password have independent accessible show/hide eye buttons. Default to masked text; toggling preserves the entered value and does not submit the form.
+
+## Optional InfinityFree preparation — 5 December 2026
+
+HOST-05: User authorized preparation of an InfinityFree-specific test upload package, not an external deployment. Use an exact runtime allowlist, private-folder HTTP denial, HTTPS-only sessions, provider-specific placeholder configuration, separate fresh SQL and unique hosted credentials. Preserve the local MySQL installation and data. Hosted MariaDB requires a separate school/project decision; no silent substitution. See document 20.
+
+## Management reports and transactions — 6 December 2026
+
+ADMIN-02: All management lists except Store settings have allowlisted dropdown filters. Dashboard filters payment type; Products category/status; Categories status; Inventory movement type; Team role/account status. Apply filters and Reset use GET without modifying stored records.
+
+ADMIN-03: Admin sales reports support Today, Yesterday, This/Last week, This/Last month and an inclusive custom date range (up to 366 days), using Asia/Manila. Show sales after discounts, count, refunds, net activity, daily rows and matching recent receipts. Online means GCash/Maya recorded manually. Net activity is not profit.
+
+Q-11: Retain and verify atomic checkout, returns and stock adjustments using one PDO transaction/connection, rollback on failure, token-based idempotence and row locks. Demonstrate a failure after deduction and two concurrent checkout requests in marto_test. Completed-sale voids remain deferred.

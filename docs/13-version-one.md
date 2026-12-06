@@ -82,3 +82,7 @@ Export `marto_v1` with phpMyAdmin before substantial future changes. Treat expor
 ## Current local workspace — 28 November 2026
 
 Sample products and test transactions were cleared at the user's explicit request after a private backup. Accounts, four categories and store settings remain. Earlier descriptions of seeded sales/open shifts above are historical. Add products through Products → Add product; optional admin photos stay blank until supplied. Use Inventory to add stock and My shift to open a fresh shift. Run `php scripts/migrate.php` when updating an older source checkout to add the photo table; fresh schema/imports already include it. See [photo and cleanup guide](18-product-photos-and-cleanup.md).
+
+## Management reports and transactions — 6 December 2026
+
+Dashboard now supports selectable date/payment sales reports and daily summaries; management lists have type filters except Store settings. Existing sale/refund/stock transactions are strengthened and verified with concurrent independent requests and a measurable rollback demonstration. No migration required. See [document 21](21-management-reports-and-transactions.md) for usage, code, tests and professor demonstration commands.

@@ -110,3 +110,11 @@ Implementation defaults: online means a valid authenticated browser heartbeat in
 ## Date dividers and password visibility — 5 December 2026
 
 User requested separated dates in Recent transactions and a working password eye icon. Implemented shared date groups on Dashboard and Transactions, plus eye buttons on login and both registration password inputs. Date filtering is interpreted as the requested dividers; no extra date-picker workflow added. No schema change, stored-data modification or GitHub push.
+
+## InfinityFree preparation — 5 December 2026
+
+User requested an upload package after asking what to upload. Prepared a separate generated artifact using htdocs plus web-denied private folders. The local app and Vercel profile are unchanged. Provider documentation says its internal database link has no TLS: the artifact requires explicit acknowledgement and restricts that exception to provider SQL hosts. Actual engine may be MariaDB; allow_mariadb defaults false pending the school/project decision. No external credentials, account changes, upload or deployment occurred. Local school operation remains actual MySQL. See document 20 for remaining live checks.
+
+## Management reports and transactions — 6 December 2026
+
+User explicitly requested management type dropdowns (except Store settings), date-selectable dashboard sales reports, review before editing, and COMMIT/ROLLBACK with failure/concurrency tests. Implemented minimal PHP/PDO changes after the required review. Engineering defaults: payment Cash/Online, product category/status, category status, movement type and Team role/account status; Monday-start weeks, inclusive custom dates capped at 366 days, latest eight matching receipts but all matching records in report totals. Existing transaction boundaries were retained and strengthened, not replaced. Completed-sale void rules remain undecided/deferred; draft clear and existing returns are audited. No live-store reset, schema migration, dependency or deployment change. [Detailed record](21-management-reports-and-transactions.md).

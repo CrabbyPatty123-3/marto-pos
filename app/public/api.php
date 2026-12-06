@@ -27,5 +27,6 @@ try {
 } catch (Throwable $error) {
     $reference=log_error($error);
     http_response_code(503);
-    echo json_encode(['ok'=>false,'error'=>"We could not save this request. Your existing records are unchanged. Try again or check local services. Reference: $reference"]);
+    // A connection/response failure can happen after COMMIT. Do not promise it was undone.
+    echo json_encode(['ok'=>false,'error'=>"We could not confirm this request. Check Transactions before starting another sale. Retrying the same checkout will not duplicate it. Reference: $reference"]);
 }

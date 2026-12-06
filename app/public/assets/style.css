@@ -48,3 +48,10 @@ a{color:inherit;text-underline-offset:3px}.primary,.secondary,.table-btn{text-de
 .password-toggle{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:42px;height:40px;padding:10px;display:grid;place-items:center;background:transparent;border:0;border-radius:7px;color:var(--petrol)}
 .password-toggle[hidden]{display:none}.password-toggle:active:not(:disabled){transform:translateY(-50%)}
 .password-toggle:hover{background:var(--sage)}.password-toggle .eye-slash{display:none}.password-toggle[aria-pressed="true"] .eye-slash{display:block}
+
+/* Management GET filters share the existing form controls and palette. */
+.management-filters{flex-wrap:wrap;align-items:flex-end;gap:12px}
+.management-filters .form-field{margin:0;flex:1 1 155px;min-width:0}
+.management-filters .search-box{flex:2 1 220px;min-width:0}
+.management-filters .text-btn{padding:12px 4px;align-self:center}
+@media(max-width:600px){.management-filters .form-field,.management-filters .search-box{flex-basis:100%}.management-filters input,.management-filters select{max-width:100%;min-width:0}}

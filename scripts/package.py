@@ -17,7 +17,7 @@ with zipfile.ZipFile(output/'marto-hosting.zip') as z:
  assert z.testzip() is None and set(z.namelist())==set(runtime)
 # School source is a local knowledge-base artifact, NEVER the Vercel upload.
 source=set(runtime+['README.md','AGENTS.md','.gitignore','.htaccess','app/public/.htaccess','app/config/database.example.php','deploy/environment.example'])
-for folder in ['database','scripts','tests','docs','references','prototypes']:
+for folder in ['database','scripts','tests','docs','references','prototypes','deploy/infinityfree']:
  for p in (root/folder).rglob('*'):
   if not p.is_file() or p.is_symlink():continue
   rel=p.relative_to(root)

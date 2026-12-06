@@ -1,0 +1,12 @@
+Local preparation checks — 5 December 2026
+Artifact: generated marto-infinityfree.zip, 22 allowlisted files.
+PHP lint: all 13 packaged PHP files passed.
+Config checks: 7 passed (production, placeholders, non-TLS acknowledgement, host, root, DSN, test override).
+Apache HTTPS checks: 17 passed (HTTP redirect, 3 assets, 9 blocked private/unknown paths, 4 safe unconfigured PHP errors).
+Fresh SQL import checks: 5 passed (16 tables, clean data, unique Admin hash, isolated stock/shift/checkout/receipt, unchanged real-store hashes).
+Archive: integrity passed; file sizes within documented limits; real local and generated hosted plaintext credentials absent.
+No external account access, upload, purchase or live InfinityFree testing.
+Database import executed ONLY against marto_test on local MySQL 9.5.0 with PHP 8.2.4.
+All 12 marto_v1 business-table hashes were unchanged during the test.
+Test scripts and local Apache fixture are in the Codex workspace work/marto-infinityfree-prep/work/.
+Live host configuration, actual database engine, MariaDB compatibility, HTTPS certificate, session locks and browser workflow remain pending.

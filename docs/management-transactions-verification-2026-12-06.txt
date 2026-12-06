@@ -1,0 +1,191 @@
+Management reports and transactions — 2026-12-06 Asia/Manila
+PHP 8.2.4 / MySQL 9.5.0 / Chrome headless
+All business writes: marto_test only.
+
+INTEGRATION
+Installed 12 sample products, four categories and private application accounts. No sales were fabricated.
+PASS 1: Exact decimal-to-centavo parsing
+PASS 2: Negative money rejected
+PASS 3: Fractional centavos rejected
+PASS 4: Noninteger quantity rejected
+PASS 5: HTML output escaped
+PASS 6: Cashier denied administrator action
+PASS 7: CSRF rejected
+PASS 8: Registration cannot elevate role or self-approve
+PASS 9: Passwords stored as hashes
+PASS 10: Duplicate registration rejected
+PASS 11: Prepared query treats injection as data
+PASS 12: Category create/read/update
+PASS 13: Product create/read/update
+PASS 14: Category with products cannot be deleted
+PASS 15: Unused product/category actual deletion
+PASS 16: Negative stock adjustment blocked
+PASS 17: Stock adjustment recorded
+PASS 18: Product with stock/history cannot be deleted
+PASS 19: Adding products requires an open shift
+PASS 20: Checkout requires open shift
+PASS 21: Duplicate open shift blocked
+PASS 22: Underpayment rejected
+PASS 23: Forged cashier discount rejected
+PASS 24: Injected mid-sale failure rolls back sale, stock and payment
+PASS 25: Cash sale uses server price and correct change
+PASS 26: Checkout deducts stock once
+PASS 27: Repeated checkout is idempotent
+PASS 28: Drawer uses cash kept, not tender
+PASS 29: Hold and resume restore saved basket
+PASS 30: Other operator cannot resume basket
+PASS 31: Stale basket version rejected
+PASS 32: Changed price requires review
+PASS 33: Online payment needs confirmation
+PASS 34: Manual online reference saved; cash drawer unchanged
+PASS 35: Cashier cannot read another operator receipt
+PASS 36: Receipt snapshots survive catalog and store edits
+PASS 37: Resalable return restores stock once despite retry
+PASS 38: Damaged return does not restore stock
+PASS 39: Partial discounted refunds sum to original net total
+PASS 40: Return beyond sold quantity rejected
+PASS 41: Cashier cannot return items
+PASS 42: Cash refunds reduce current refunding shift
+PASS 43: Shift close saves expected, counted and variance
+PASS 44: Stock rechecked at checkout
+PASS 45: Discount allocation preserves centavos
+ALL 45 CHECKS PASSED — MySQL 9.5.0 / PHP 8.2.4
+
+GROUP-FEEDBACK
+PASS 1: Closed shift exposes no catalog products
+PASS 2: Direct basket add while shift closed is blocked
+PASS 3: Resume requires an open shift
+PASS 4: Opening shift exposes catalog with stock counts
+PASS 5: Admin sees staff open drawer and expected cash
+PASS 6: Cashier cannot query team status or drawer totals
+PASS 7: Cashier cannot delete staff
+PASS 8: Administrator cannot delete administrator
+PASS 9: Open shift blocks staff deletion
+PASS 10: Explicit deletion confirmation required
+PASS 11: Unused staff account is physically deleted
+PASS 12: Staff deletion preserves sales
+PASS 13: Staff deletion preserves sale_items
+PASS 14: Staff deletion preserves shifts
+PASS 15: Staff deletion preserves payments
+PASS 16: Staff deletion preserves baskets
+PASS 17: Staff deletion preserves stock_movements
+PASS 18: Staff with history loses access and is retired
+PASS 19: Deleted staff is removed from Team
+PASS 20: Deleted staff cannot be reactivated by forged form
+PASS 21: Deleted staff receipt retains cashier snapshot
+ALL 21 GROUP FEEDBACK DATABASE CHECKS PASSED
+
+ROLLBACK
+Database: marto_test only. Starting stock: 5; selling 2 units.
+PASS: The deliberate payment failure was reached
+Safe private log reference: c50cdc7c (no raw SQL sent to a browser).
+Stock observed inside failed checkout: 3; after ROLLBACK: 5.
+PASS: Failure occurred after inventory deduction
+PASS: Stock, sale/item/payment/refund/movement counts and basket all restored
+PASS: Rollback released the transaction
+PASS: Successful retry COMMIT deducts stock
+PASS: COMMIT retains one payment
+PASS: Retrying the same token returns the same receipt
+PASS: Commit released the transaction
+Demo completed. Saved test receipt: MT-000009. Local marto_v1 was never selected.
+
+TRANSACTIONS
+PASS: Failed refund restores stock, return count, sold-item return quantity and movements
+PASS: Successful refund commits exactly once
+PASS: Failed stock movement restores the inventory update
+PASS: Accidental nested transaction cannot commit an outer operation
+PASS: Cancelling a draft clears its basket without reversing completed history
+PASS: All success and failure paths release their transaction
+
+CONCURRENCY
+PASS: Independent checkout worker waits while stock is locked
+PASS: Independent checkout worker waits while stock is locked
+PASS: Competing operators: one sale succeeds and the other receives insufficient stock
+PASS: Last unit is sold once without negative inventory
+PASS: Independent checkout worker waits while stock is locked
+PASS: Independent checkout worker waits while stock is locked
+PASS: Concurrent duplicate checkout returns the same receipt to both requests
+PASS: Concurrent duplicate creates one payment and deducts once
+PASS: Concurrency test leaves no open parent transaction
+
+REPORTING
+PASS: Correct Manila range: today
+PASS: Correct Manila range: yesterday
+PASS: Correct Manila range: this_week
+PASS: Correct Manila range: last_week
+PASS: Correct Manila range: this_month
+PASS: Correct Manila range: last_month
+PASS: Previous month handles leap years without end-of-month overflow
+PASS: Invalid date/period rejected safely
+PASS: Invalid date/period rejected safely
+PASS: Invalid date/period rejected safely
+PASS: Invalid date/period rejected safely
+PASS: Invalid date/period rejected safely
+PASS: Inclusive Manila date translates to exclusive UTC bounds
+PASS: Report boundaries, original sale totals and later-recorded refund reconcile
+PASS: Cash filter applies to totals, refunds and receipts
+PASS: Online filter excludes cash refunds
+PASS: Online combines GCash and Maya
+PASS: Empty report returns zero totals
+PASS: Refund-only day appears with negative net activity
+PASS: Product search combines category and status
+PASS: Category status filters rows
+PASS: Inventory retains selected movement type
+PASS: Team role and status filters combine
+PASS: SQL-like filter rejected by allowlist
+PASS: Report snapshot released after reads
+
+BROWSER
+PASS BROWSER 1: dashboard page loads
+PASS BROWSER 2: Custom online report totals match MySQL fixtures
+PASS BROWSER 3: Date dividers retained for matching receipts
+PASS BROWSER 4: Online report includes Maya
+PASS BROWSER 5: Last month selected and retained after GET
+PASS BROWSER 6: products page loads
+PASS BROWSER 7: Product category, status and search combine
+PASS BROWSER 8: Filtered empty state is clear
+PASS BROWSER 9: Reset clears product filters
+PASS BROWSER 10: categories page loads
+PASS BROWSER 11: Category status filters the list
+PASS BROWSER 12: inventory page loads
+PASS BROWSER 13: Inventory type filters history to sales
+PASS BROWSER 14: Stock adjustment stays available
+PASS BROWSER 15: users page loads
+PASS BROWSER 16: Team role and account filters work
+PASS BROWSER 17: Presence refresh preserves filtered Team rows
+PASS BROWSER 18: settings page loads
+PASS BROWSER 19: Store settings remains unchanged
+PASS BROWSER 20: dashboard has no page overflow at 390px
+PASS BROWSER 21: dashboard dropdown visible on mobile
+PASS BROWSER 22: products has no page overflow at 390px
+PASS BROWSER 23: products dropdown visible on mobile
+PASS BROWSER 24: categories has no page overflow at 390px
+PASS BROWSER 25: categories dropdown visible on mobile
+PASS BROWSER 26: inventory has no page overflow at 390px
+PASS BROWSER 27: inventory dropdown visible on mobile
+PASS BROWSER 28: users has no page overflow at 390px
+PASS BROWSER 29: users dropdown visible on mobile
+PASS BROWSER 30: Malformed filters fail without raw database details
+PASS BROWSER 31: No browser JavaScript errors
+
+HTTP
+PASS HTTP: Isolated report admin signs in
+PASS HTTP: Test basket prepared
+PASS HTTP: Failed payment returns a friendly error reference
+PASS HTTP: Response hides SQL and sensitive diagnostics
+PASS HTTP: HTTP failure restores stock, basket and all record counts
+PASS HTTP: HTTP failure logged privately with matching reference
+PASS HTTP: Same checkout succeeds after fault removal
+PASS HTTP: HTTP retry returns same receipt
+PASS HTTP: Cashier denied filtered dashboard
+PASS HTTP: Cashier denied filtered products
+PASS HTTP: Cashier denied filtered categories
+PASS HTTP: Cashier denied filtered inventory
+PASS HTTP: Cashier denied filtered users
+
+Syntax: 26 app/test PHP files passed; application JS and browser test JS syntax passed.
+Desktop (1440px) and mobile (390px) screenshots visually inspected.
+Local marto_v1 preserved: SHA-256 snapshots match for all 13 business/account/photo tables.
+Remaining injected CHECK constraints: 0. MySQL isolation: REPEATABLE-READ.
+Temporary test PHP server on 8002 stopped. Local login on 8000 returned HTTP 200.
+All three rebuilt ZIPs passed integrity, known private-password exclusion and packaged PHP syntax checks. No deployment or upload performed.

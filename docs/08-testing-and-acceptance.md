@@ -91,3 +91,11 @@ Executed: 45 checkout/database regressions; 21 staff/shift database checks; 25 b
 ## Focused UI verification — 5 December 2026
 
 Twelve rendered-view/browser checks passed for transaction date dividers and password visibility; PHP/JavaScript syntax passed. See [verification details](14-verification.md#date-grouping-and-password-controls--5-december-2026). This targeted pass did not rerun unrelated checkout or database suites.
+
+## InfinityFree package checks — 5 December 2026
+
+Passed 7 config, 17 temporary Apache/HTTPS and 5 isolated fresh-import checks, plus all packaged PHP syntax and archive/credential scans. These are local preparation checks, not a live provider acceptance result. Read [document 20](20-infinityfree-setup.md) and [evidence](infinityfree-verification-2026-12-05.txt).
+
+## Management reports and transactions — 6 December 2026
+
+Passed 158 focused checks, including concurrent independent PDO checkout requests, a measured stock deduction followed by rollback, refund/adjustment failures, report boundaries/payment totals, management dropdowns and Admin-only access. The professor demo is `tests/rollback-demo.php`; `tests/run-management.sh` resets marto_test and runs database coverage. Optional browser/HTTP tests require the isolated server. [Commands, limits and evidence](21-management-reports-and-transactions.md).

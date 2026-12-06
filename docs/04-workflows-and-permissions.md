@@ -108,3 +108,9 @@ Checkout: open own shift → choose products → enter payment → Enter in cash
 Inventory: Admin clicks a Running low row → enters positive quantity and reason → Add stock. This submits the existing stock action with Admin/CSRF/transaction checks. Invalid input returns to Inventory with preserved fields. Cashiers only view quantities and warnings on product cards.
 
 Team: Admin sees account state, session presence and drawer status separately. Online expires after 90 seconds without a heartbeat; the next 30-second Team refresh displays Offline (up to about two minutes after closure). Manual logout clears that session immediately, visible on the next refresh. Another logged-in browser keeps the account online. If refresh fails, presence/drawer display Unknown/Unavailable. Close shifts before deleting staff; confirm deletion explicitly. Historical users are retired from Team and blocked from sign-in; completed history is preserved. See [current change guide](19-group-testing-changes.md).
+
+## Management reports and transactions — 6 December 2026
+
+Admin: Dashboard → choose period/payment → Apply filters → inspect totals/daily activity/matching receipts. Custom From/To are inclusive Philippine dates. Refunds count when recorded, including older sales. Other management pages offer their own list-type filters; these are read-only and do not relax Admin authorization.
+
+Existing checkout/refund/stock transactions are retained and verified. Category deletion now locks the parent and checks dependants in one transaction; stock deductions also use an affected-row guard. Clear sale cancels a draft only. Completed-sale cancellation/void remains deferred. See [audit and demonstration](21-management-reports-and-transactions.md).

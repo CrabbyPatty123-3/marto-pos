@@ -60,6 +60,8 @@ On another existing installation, back up and run `php scripts/migrate.php` afte
 | [17 · Local quick start](docs/17-local-quick-start.md) | Current start/stop steps, private login locations and where data is stored |
 | [18 · Product photos and cleanup](docs/18-product-photos-and-cleanup.md) | Manual admin photos, blank defaults, private backup and verification |
 | [19 · Group testing changes](docs/19-group-testing-changes.md) | Fifteen requested refinements, migration and verified test coverage |
+| [20 · InfinityFree setup](docs/20-infinityfree-setup.md) | Separate upload ZIP, fresh hosted SQL, privacy and setup verification |
+| [21 · Management reports and transactions](docs/21-management-reports-and-transactions.md) | Filters, date-based sales reports, transaction audit and professor rollback demo |
 
 ## Folder map
 
@@ -97,3 +99,15 @@ Complete team/section details, proposal/manuscript and classroom demonstration u
 ## Date grouping and password controls — 5 December 2026
 
 Transactions and Dashboard recent transactions now have clear Philippine-date dividers, newest first. Sign-in and registration password fields have independent eye buttons to show/hide the typed value. Passwords start hidden. Refresh the browser to load the controls. No database migration is needed. [Verification](docs/14-verification.md#date-grouping-and-password-controls--5-december-2026).
+
+## InfinityFree testing package — 5 December 2026
+
+An optional provider-specific upload package is prepared; nothing has been deployed. Read [InfinityFree setup](docs/20-infinityfree-setup.md) before uploading. Extract `outputs/marto-infinityfree.zip`, configure its private hosting settings, and upload its contents to htdocs. Import the separate `outputs/marto-infinityfree-schema.sql` only into a new empty hosted database. New hosted Admin details are private in `work/private/infinityfree-access.md` and differ from local logins.
+
+Verify the provider's actual database engine first: MariaDB is not the agreed actual MySQL school setup and requires a separate decision. Local operation and Vercel TLS requirements remain unchanged. Rebuild the provider package with `python3 scripts/package-infinityfree.py`. The generated package protects private files inside htdocs because the provider does not allow the original outside-document-root layout. Live provider verification remains pending.
+
+## Management filters and sales reports — 6 December 2026
+
+Refresh the running local website. Management pages now have dropdown filters (except Store settings). Dashboard includes selectable dates/payment types, totals and a daily sales summary. Existing checkout/refund/stock transactions were strengthened and verified with rollback and simultaneous checkout tests. No migration or data reset is needed.
+
+Read [the change guide and professor rollback demonstration](docs/21-management-reports-and-transactions.md). The demo uses only disposable marto_test; your local store remains separate. Source and hosting archives are refreshed, but no GitHub push or deployment was performed.

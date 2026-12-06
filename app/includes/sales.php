@@ -181,7 +181,9 @@ function complete_sale(array $user, array $data): int {
         foreach ($lines as $i=>$p) {
             query('INSERT INTO sale_items(sale_id,product_id,name_snapshot,unit_snapshot,quantity,unit_price_cents,discount_cents,line_total_cents) VALUES(?,?,?,?,?,?,?,?)',[$saleId,$p['id'],$p['name'],$p['unit_label'],$p['qty'],$p['price_cents'],$discounts[$i],$lineTotals[$i]-$discounts[$i]]);
             $itemId=(int)db()->lastInsertId();
-            query('UPDATE products SET stock_qty=stock_qty-? WHERE id=?',[$p['qty'],$p['id']]);
+            // Row locks serialize competing checkouts; the predicate is a second stock safeguard.
+            $deduction=query('UPDATE products SET stock_qty=stock_qty-? WHERE id=? AND stock_qty>=?',[$p['qty'],$p['id'],$p['qty']]);
+            if ($deduction->rowCount()!==1) throw new DomainException('Stock changed. Review the basket before paying.');
             query('INSERT INTO stock_movements(product_id,actor_id,quantity_delta,reason,sale_item_id) VALUES(?,?,?,?,?)',[$p['id'],$user['id'],-$p['qty'],'Sale '.receipt_number($saleId),$itemId]);
         }
         query('INSERT INTO payments(sale_id,method,applied_cents,tendered_cents,change_cents,reference) VALUES(?,?,?,?,?,?)',[$saleId,$method,$total,$tender,$tender-$total,$reference]);

@@ -86,9 +86,12 @@ function delete_record(array $user,array $data): void {
     if (($data['confirm']??'')!=='yes') throw new DomainException('Confirm deletion first.');
     $id=number_input($data['id']??'','Record');
     if (($data['kind']??'')==='category') {
-        if (!one('SELECT id FROM categories WHERE id=?',[$id])) throw new DomainException('Category not found.');
-        if (one('SELECT id FROM products WHERE category_id=? LIMIT 1',[$id])) throw new DomainException('This category has products. Reassign them or deactivate the category.');
-        query('DELETE FROM categories WHERE id=?',[$id]);
+        transaction(function() use($id) {
+            // Lock the parent while checking dependants; a concurrent product cannot slip in.
+            if (!one('SELECT id FROM categories WHERE id=? FOR UPDATE',[$id])) throw new DomainException('Category not found.');
+            if (one('SELECT id FROM products WHERE category_id=? LIMIT 1',[$id])) throw new DomainException('This category has products. Reassign them or deactivate the category.');
+            query('DELETE FROM categories WHERE id=?',[$id]);
+        });
     } elseif (($data['kind']??'')==='product') {
         transaction(function() use($id) {
             $p=one('SELECT stock_qty FROM products WHERE id=? FOR UPDATE',[$id]);

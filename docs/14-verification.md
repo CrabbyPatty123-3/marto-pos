@@ -103,3 +103,17 @@ Local rollout verified unchanged hashes for all 12 business tables before/after 
 Passed 12 focused checks using the actual PHP view helpers and application CSS/JavaScript in an isolated Chrome fixture: distinct Manila dates across the 16:00 UTC day boundary; same-date rows grouped; receipt links retained; empty results; both passwords initially masked; independent reveal with unchanged text; accessible label/pressed state; Space hides; Enter toggles confirmation without submission; 390px page overflow check; mobile eye placement; no JavaScript errors. Desktop fixture screenshot visually inspected. PHP views and JavaScript syntax checks passed. Scratch fixture and checks are in `work/marto-date-password` under the Codex workspace, separate from the authoritative project.
 
 Only views, CSS and JavaScript changed. The two existing transaction queries now order by created_at then ID descending. Existing role restrictions, receipt search, result limits and saved records are unchanged. No database writes, test reset or migration were required for the focused checks. These are targeted UI results, not a rerun of the full regression suite.
+
+## InfinityFree preparation verification — 5 December 2026
+
+29 local checks passed (7 config, 17 Apache HTTPS/privacy, 5 fresh SQL import/business checks). All 13 packaged PHP files passed syntax; all 22 ZIP files passed allowlist, size and credential-exclusion checks. All 12 local business tables remained unchanged. No live provider success is claimed. [Evidence](infinityfree-verification-2026-12-05.txt) and [setup guide](20-infinityfree-setup.md).
+
+## Management reports and transactions — 6 December 2026
+
+Passed 158 checks: 45 checkout/database regressions, 21 staff/shift checks, 8 rollback demo assertions, 6 additional transaction assertions, 9 concurrent-checkout assertions, 25 report/filter checks, 31 Chrome checks and 13 HTTP checks. All writes used marto_test. A test-only PDO observer measured stock 3 inside the failed checkout and 5 after rollback; sale/item/payment/movement counts and basket state matched their initial snapshot. Removing the temporary constraint allowed one successful sale, with duplicate retries returning the same receipt.
+
+Independent PHP/PDO workers verified one winner for the last unit and one receipt/payment/deduction for concurrent identical submissions. Forced refund and adjustment failures rolled back all dependent writes. HTTP faults returned safe errors with matching private log references. Report tests cover Manila midnight boundaries, leap-month ranges, invalid dates, Cash/Online totals, refund-only days and filtered lists. Chrome covered five management pages at 390px, desktop reports, retained selections, Reset, empty states, Team refresh and no JS errors. Screenshots were visually inspected. PHP syntax passed for 26 app/test files; JavaScript syntax passed.
+
+[Detailed evidence](management-transactions-verification-2026-12-06.txt), [implementation audit and manual demo](21-management-reports-and-transactions.md). These are focused tests, not production load testing or live hosting verification.
+
+Read-only before/after hashes matched for all 13 local business/account/photo tables. The temporary test server was stopped after verification; the normal local website remains running.

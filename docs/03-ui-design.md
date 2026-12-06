@@ -89,3 +89,7 @@ Use a central Open shift callout instead of products until the operator opens a 
 ## Date groups and eye controls — 5 December 2026
 
 Transaction tables use sage full-width date header rows with petrol text and a porcelain gap between days. Display weekday and full date in Asia/Manila. Keep receipt controls and individual timestamps. Password inputs place a keyboard-operable eye icon inside the right edge; the slash and accessible Show/Hide label reflect visibility. Passwords remain hidden by default, and the toggle is hidden if JavaScript cannot initialize it.
+
+## Management reports and transactions — 6 December 2026
+
+Management lists reuse the existing labeled rounded selects, Apply filters button and Reset link. Dropdowns wrap into a vertical layout on narrow screens. Dashboard adds period/payment selectors, custom dates and a daily summary using the existing palette/stat cards/tables. Preserve date dividers, receipt links, cashier access restrictions and Store settings. See [document 21](21-management-reports-and-transactions.md).
