@@ -65,9 +65,12 @@ sql='-- Fresh InfinityFree TEST database only. Import into an EMPTY database usi
 sql+='-- No local records or passwords. Do not import this file over an existing store.\n'
 sql+=textfile('database/schema.sql').replace('CREATE TABLE IF NOT EXISTS','CREATE TABLE')
 sql+="\nSET time_zone = '+00:00';\nSTART TRANSACTION;\n"
-sql+='INSERT INTO users(name,email,password_hash,role,status) VALUES('+','.join(map(quote,['Store Administrator',a['email'],hash_result,'admin','active']))+');\n'
-sql+="INSERT INTO categories(name) VALUES('Drinks'),('Snacks'),('Pantry'),('Essentials');\n"
-sql+="INSERT INTO settings VALUES(1,'marto. hosted test store','School project testing');\nCOMMIT;\n"
+def seed_key(prefix):
+ return prefix+'-'+secrets.token_hex(16).upper()
+sql+='INSERT INTO users(id,name,email,password_hash,role,status) VALUES('+','.join(map(quote,[seed_key('USR'),'Store Administrator',a['email'],hash_result,'admin','active']))+');\n'
+for category in ['Drinks','Snacks','Pantry','Essentials']:
+ sql+='INSERT INTO categories(id,name) VALUES('+quote(seed_key('CAT'))+','+quote(category)+');\n'
+sql+="INSERT INTO settings(id,store_name,address) VALUES("+quote(seed_key('SET'))+",'marto. hosted test store','School project testing');\nCOMMIT;\n"
 (output/'marto-infinityfree-schema.sql').write_text(sql)
 md=private/'infinityfree-access.md';md.touch(mode=0o600)
 md.write_text('# Private InfinityFree app login\n\nFor the NEW hosted test database only; not your hosting/FTP/database password. Never upload this file.\n\nEmail: `'+a['email']+'`\n\nPassword: `'+a['password']+'`\n\nThese work after importing the matching fresh-install SQL. Rebuilding the package does not reset a deployed account.\n')
@@ -82,3 +85,19 @@ with zipfile.ZipFile(output/'marto-infinityfree.zip') as z:assert z.testzip() is
 (output/'infinityfree-manifest.json').write_text(json.dumps({name:hashlib.sha256(text.encode()).hexdigest() for name,text in sorted(files.items())},indent=2)+'\n')
 print(f'InfinityFree upload ZIP: {len(files)} allowlisted files, placeholder DB settings only.')
 print('Fresh schema SQL is separate from the ZIP. Unique hosted login saved privately; no live database was accessed.')
+
+# Existing installations keep their own credentials, access rules and session driver.
+update=['index.php','api.php','receipt-image.php','product-photo.php','assets/app.js',
+        'private/includes/functions.php','private/includes/sales.php','private/includes/actions.php','private/includes/views.php']
+with zipfile.ZipFile(output/'marto-infinityfree-update.zip','w',zipfile.ZIP_DEFLATED) as archive:
+ for name in update:archive.writestr(name,files[name])
+
+# A separate temporary index runs the same checked migration under the OLD Admin session.
+functions=textfile('app/includes/functions.php')
+generator=functions[functions.index('function new_key('):functions.index('function record_key(')]
+migration=textfile('scripts/prefixed-keys.php').split('declare(strict_types=1);',1)[1]
+embedded="if (!function_exists('new_key')) {\n"+generator+"}\n"+migration+"\n$schema=<<<'SQL'\n"+textfile('database/schema.sql')+"\nSQL;\n"
+entry=replace_once(textfile('deploy/infinityfree/upgrade-index.php'),'// EMBED_KEY_MIGRATION',embedded)
+with zipfile.ZipFile(output/'marto-infinityfree-migration-005.zip','w',zipfile.ZIP_DEFLATED) as archive:
+ archive.writestr('index.php',entry)
+ archive.writestr('api.php',"<?php http_response_code(503); exit('Maintenance in progress.');")

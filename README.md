@@ -1,5 +1,8 @@
 # marto. — POS System (School Proj)
 
+**Existing stores** — [Prefixed keys, migration 005, InfinityFree steps and changed lines](docs/23-prefixed-keys.md). Back up before upgrading.
+
+
 The first PHP/MySQL version is ready for local review. This is the project home: **the complete existing knowledge base, instructor PDF, approved UI prototype and new application are included together**.
 
 Built and verified **24 November 2026**, Asia/Manila. Plain PHP with PDO, MySQL, HTML/CSS and vanilla JavaScript; no PHP framework. **Current plan (27 November 2026): run locally on this computer.** No Vercel account, hosted database, paid plan or new XAMPP download is needed. Cloud hosting is deferred; its files are retained as optional reference. Start with [Local quick start](docs/17-local-quick-start.md).
@@ -111,3 +114,7 @@ Verify the provider's actual database engine first: MariaDB is not the agreed ac
 Refresh the running local website. Management pages now have dropdown filters (except Store settings). Dashboard includes selectable dates/payment types, totals and a daily sales summary. Existing checkout/refund/stock transactions were strengthened and verified with rollback and simultaneous checkout tests. No migration or data reset is needed.
 
 Read [the change guide and professor rollback demonstration](docs/21-management-reports-and-transactions.md). The demo uses only disposable marto_test; your local store remains separate. Source and hosting archives are refreshed, but no GitHub push or deployment was performed.
+
+## Transaction filters and public IDs · 14 December 2026
+
+Transactions supports payment and date filters and receipt search. Existing installations need migration 004 before using this release. Follow the [upgrade and verification guide](docs/22-transaction-filters-and-ids.md).

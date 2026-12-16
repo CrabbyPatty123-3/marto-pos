@@ -24,14 +24,16 @@ check('aria-label="Administration"' not in body,'Cashier navigation hides manage
 for page in ['dashboard','products','categories','inventory','users','settings','returns']:
     s,body,h=fetch(c,'index.php?page='+page);check(s==403 and 'Access restricted' in body,'Direct cashier access denied: '+page)
 s,body,h=fetch(c,'api.php',{'action':'hold','csrf':'wrong'},True);check(s==419,'HTTP CSRF enforcement')
-s,body,h=fetch(c,'api.php?receipt=1');check(s==404,'Other cashier receipt concealed')
 s,body,h=login(a,'admin@marto.test',os.environ.get('TEST_ADMIN_PASSWORD','IsolatedAdminTest!Only'));check(s==200 and 'aria-label="Administration"' in body,'Admin sign-in and management navigation')
-for page in ['dashboard','products','categories','inventory','users','settings','shifts','transactions','held','product_edit','category_edit','receipt&id=1','returns&id=1']:
+_,history,_=fetch(a,'index.php?page=transactions&q=MT-000001')
+key=re.search(r'data-receipt="([a-f0-9]{32})"',history)[1]
+s,body,h=fetch(c,'api.php?receipt='+key);check(s==404,'Other cashier receipt concealed')
+for page in ['dashboard','products','categories','inventory','users','settings','shifts','transactions','held','product_edit','category_edit','receipt&id='+key,'returns&id='+key]:
     s,body,h=fetch(a,'index.php?page='+page);check(s==200 and 'We need a moment' not in body,'Admin page renders: '+page)
-with a.open(base+'receipt-image.php?id=1') as png:
+with a.open(base+'receipt-image.php?id='+key) as png:
     content=png.read(); check(png.status==200 and content.startswith(b'\x89PNG\r\n\x1a\n'),'Receipt download is a valid PNG')
     check('attachment;' in png.headers.get('Content-Disposition',''),'Receipt response has download filename')
-s,body,h=fetch(c,'receipt-image.php?id=1');check(s==404,'Receipt image enforces ownership')
+s,body,h=fetch(c,'receipt-image.php?id='+key);check(s==404,'Receipt image enforces ownership')
 check('frame-ancestors'  in h.get('Content-Security-Policy',''),'Security policy returned')
 s,body,h=fetch(a,'../config/database.php');check(s==404,'Database config outside document root')
 s,body,h=fetch(a,'index.php?page=products&q='+urllib.parse.quote('<script>alert(1)</script>'));check('<script>alert(1)</script>' not in body and '&lt;script&gt;' in body,'Search input escaped in HTML')

@@ -21,12 +21,12 @@ const check=(ok,label)=>{assert.ok(ok,label);console.log(`PASS BROWSER ${++passe
  await openShift(page,'100');check(await page.locator('[data-add]').count()===12,'Centered Open shift control leads to working catalog');
  await login(staff,'cashier@marto.test','IsolatedCashierTest!Only');await openShift(staff,'25');
  await page.goto(base+'index.php?page=users');
- let row=page.locator('[data-team-user="2"]');
+ let row=page.locator('[data-team-user]').filter({hasText:'cashier@marto.test'});
  check((await row.locator('[data-presence]').textContent())==='Online' && (await row.locator('[data-drawer]').textContent()).includes('25.00'),'Admin sees signed-in staff online and open drawer amount');
  const reply=await (await post(staff,'heartbeat',{team:true})).json();check(reply.team===null,'Staff heartbeat cannot expose team data');
  await page.goto(base+'index.php?page=product_edit');
  check(await page.locator('[name=price]').inputValue()==='' && await page.locator('[name=price]').getAttribute('placeholder')==='0.00','New selling price is only a placeholder');
- await page.locator('[name=name]').fill('Browser photo test');await page.locator('[name=sku]').fill('BROWSER-PHOTO');await page.locator('[name=unit_label]').fill('piece');await page.locator('[name=category_id]').selectOption('1');await page.locator('[name=price]').fill('10');await page.locator('[name=low_stock]').fill('2');
+ await page.locator('[name=name]').fill('Browser photo test');await page.locator('[name=sku]').fill('BROWSER-PHOTO');await page.locator('[name=unit_label]').fill('piece');await page.locator('[name=category_id]').selectOption({label:'Drinks'});await page.locator('[name=price]').fill('10');await page.locator('[name=low_stock]').fill('2');
  await page.locator('[name=photo]').setInputFiles({name:'portrait.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAFAAAACgCAIAAAAU4XzjAAAA0UlEQVR4nO3PQQ2AQBDAQLRiB3944EdQgAAEkO5NUgGd7bmvpdp+PwAGBgYGBgZeJuBP57G3AgYGBk4FDAwMnAoYGBg4FTAwMHAqYGBg4FTAwMDAqYCBgYFTAQMDA6cCBgYGTgUMDAycChgYGDgVMDAwcCpgYGDgVMDAwMCpgIGBgVMBAwMDpwIGBgZOBQwMDJwKGBgYOBUwMDBwKmBgYOBUwMDAwKmAgYGBUwEDAwOnAgYGBk4FDAwMnAoYGBg4FTAw8OSApwc8PeDpAU9vOfALiVOi79BaUU0AAAAASUVORK5CYII=','base64')});
  await page.locator('#product-photo-preview img').waitFor();
  check(await page.locator('#product-photo-preview img').evaluate(img=>getComputedStyle(img).objectFit==='contain' && img.getBoundingClientRect().height<=150),'Selected photo fits within preview');
@@ -63,7 +63,7 @@ const check=(ok,label)=>{assert.ok(ok,label);console.log(`PASS BROWSER ${++passe
  await staff.goto(base+'index.php?page=pos');await staff.locator('[data-add]').first().waitFor();
  check(await staff.locator('.stock-count').count()>0 && await staff.getByRole('link',{name:'Inventory',exact:true}).count()===0,'Staff sees stock quantities without inventory-management access');
  await staff.goto(base+'index.php?page=shifts');await staff.locator('[name=counted]').fill('25');await staff.getByRole('button',{name:'Close and reconcile shift'}).click();
- await page.goto(base+'index.php?page=users');row=page.locator('[data-team-user="2"]');check(await row.locator('[data-drawer]').textContent()==='Closed','Admin drawer status reflects staff shift closing');
+ await page.goto(base+'index.php?page=users');row=page.locator('[data-team-user]').filter({hasText:'cashier@marto.test'});check(await row.locator('[data-drawer]').textContent()==='Closed','Admin drawer status reflects staff shift closing');
  await staff.getByRole('button',{name:'Sign out',exact:true}).click();
  await page.evaluate(()=>heartbeat());check(await row.locator('[data-presence]').textContent()==='Offline','Logout immediately clears presence on next admin refresh');
  await row.getByRole('button',{name:'Disable',exact:true}).click();

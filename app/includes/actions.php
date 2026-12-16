@@ -10,16 +10,16 @@ function authenticate(array $data): void {
     if ((int)$recent['n']>=8) throw new DomainException('Too many sign-in attempts. Try again in 15 minutes.');
     $user=one('SELECT * FROM users WHERE email=?',[$email]);
     if (shared_demo_password($password) || !$user || !password_verify($password,$user['password_hash'])) {
-        query('INSERT INTO login_attempts(bucket) VALUES(?)',[$bucket]);
+        query('INSERT INTO login_attempts(id,bucket) VALUES(?,?)',[new_key('LOG'),$bucket]);
         throw new DomainException('Sign-in failed. Check your credentials and that your account is approved.');
     }
     if ($user['status']!=='active') {
-        query('INSERT INTO login_attempts(bucket) VALUES(?)',[$bucket]);
+        query('INSERT INTO login_attempts(id,bucket) VALUES(?,?)',[new_key('LOG'),$bucket]);
         throw new DomainException($user['status']==='disabled'?'Account Disabled.':'Your account is awaiting administrator approval.');
     }
     query('DELETE FROM login_attempts WHERE bucket=?',[$bucket]);
     session_regenerate_id(true);
-    $_SESSION=['user_id'=>(int)$user['id'],'auth_fingerprint'=>hash('sha256',$user['password_hash']),'signed_in'=>time(),'last_seen'=>time(),'csrf'=>bin2hex(random_bytes(32))];
+    $_SESSION=['user_id'=>$user['id'],'auth_fingerprint'=>hash('sha256',$user['password_hash']),'signed_in'=>time(),'last_seen'=>time(),'csrf'=>bin2hex(random_bytes(32))];
     touch_presence($user);
     setcookie('marto_email',isset($data['remember'])?$email:'',['expires'=>isset($data['remember'])?time()+2592000:time()-3600,'path'=>'/','httponly'=>true,'samesite'=>'Lax','secure'=>secure_cookie()]);
 }
@@ -36,18 +36,18 @@ function register_cashier(array $data): void {
     if (!is_string($data['confirm_password']??null) || $password!==$data['confirm_password']) throw new DomainException('Passwords do not match.');
     if (one('SELECT id FROM users WHERE email=?',[$email])) throw new DomainException('That email is already registered.');
     // A registration request never supplies its own role or active status.
-    query("INSERT INTO users(name,email,password_hash,role,status) VALUES(?,?,?,'cashier','pending')",[$name,$email,password_hash($password,PASSWORD_DEFAULT)]);
+    query("INSERT INTO users(id,name,email,password_hash,role,status) VALUES(?,?,?,?,'cashier','pending')",[new_key('USR'),$name,$email,password_hash($password,PASSWORD_DEFAULT)]);
 }
 
 function save_category(array $user,array $data): void {
     require_admin($user);
     $name=field($data,'name','Category name',60);
-    $id=number_input($data['id']??'0','Category',0);
+    $id=record_key($data['id']??'0','CAT',true);
     $active=isset($data['active'])?1:0;
     if ($id) {
         if (!one('SELECT id FROM categories WHERE id=?',[$id])) throw new DomainException('Category not found.');
         query('UPDATE categories SET name=?,active=? WHERE id=?',[$name,$active,$id]);
-    } else query('INSERT INTO categories(name,active) VALUES(?,?)',[$name,$active]);
+    } else query('INSERT INTO categories(id,name,active) VALUES(?,?,?)',[new_key('CAT'),$name,$active]);
 }
 
 function save_product(array $user,array $data,?array $photo=null): void {
@@ -58,10 +58,10 @@ function save_product(array $user,array $data,?array $photo=null): void {
     $unit=field($data,'unit_label','Unit / size',60);
     $price=parse_money($data['price']??'','Selling price');
     if ($price<1 || $price>100000000) throw new DomainException('Selling price must be between ₱0.01 and ₱1,000,000.');
-    $category=number_input($data['category_id']??'','Category');
+    $category=record_key($data['category_id']??'','CAT');
     if (!one('SELECT id FROM categories WHERE id=?',[$category])) throw new DomainException('Choose an existing category.');
     $threshold=number_input($data['low_stock']??'','Low-stock threshold',0);
-    $id=number_input($data['id']??'0','Product',0);
+    $id=record_key($data['id']??'0','PRD',true);
     $active=isset($data['active'])?1:0;
     if (one('SELECT id FROM products WHERE sku=? AND id<>?',[$sku,$id])) throw new DomainException('That SKU is already in use.');
     $image=uploaded_product_photo($photo);
@@ -71,8 +71,8 @@ function save_product(array $user,array $data,?array $photo=null): void {
             if (!one('SELECT id FROM products WHERE id=? FOR UPDATE',[$id])) throw new DomainException('Product not found.');
             query('UPDATE products SET name=?,sku=?,unit_label=?,price_cents=?,category_id=?,low_stock=?,active=? WHERE id=?',[$name,$sku,$unit,$price,$category,$threshold,$active,$id]);
         } else {
-            query('INSERT INTO products(name,sku,unit_label,price_cents,category_id,low_stock,active) VALUES(?,?,?,?,?,?,?)',[$name,$sku,$unit,$price,$category,$threshold,$active]);
-            $id=(int)db()->lastInsertId();
+            $id=new_key('PRD'); query('INSERT INTO products(id,name,sku,unit_label,price_cents,category_id,low_stock,active) VALUES(?,?,?,?,?,?,?,?)',[$id,$name,$sku,$unit,$price,$category,$threshold,$active]);
+
         }
         if ($image!==null || isset($data['remove_photo'])) {
             query('DELETE FROM product_photos WHERE product_id=?',[$id]);
@@ -84,7 +84,7 @@ function save_product(array $user,array $data,?array $photo=null): void {
 function delete_record(array $user,array $data): void {
     require_admin($user);
     if (($data['confirm']??'')!=='yes') throw new DomainException('Confirm deletion first.');
-    $id=number_input($data['id']??'','Record');
+    $id=record_key($data['id']??'',(($data['kind']??'')==='category'?'CAT':'PRD'));
     if (($data['kind']??'')==='category') {
         transaction(function() use($id) {
             // Lock the parent while checking dependants; a concurrent product cannot slip in.
@@ -106,37 +106,37 @@ function delete_record(array $user,array $data): void {
 
 function adjust_stock(array $user,array $data): void {
     require_admin($user);
-    $id=number_input($data['product_id']??'','Product');
+    $id=record_key($data['product_id']??'','PRD');
     $qty=number_input($data['quantity']??'','Quantity');
     $direction=field($data,'direction','Direction',10);
     if (!in_array($direction,['add','deduct'],true)) throw new DomainException('Choose add or deduct.');
     $reason=field($data,'reason','Adjustment reason',180);
     $delta=$direction==='add'?$qty:-$qty;
     transaction(function() use($user,$id,$delta,$reason) {
-        lock_operator((int)$user['id']);
+        lock_operator($user['id']);
         $p=one('SELECT stock_qty FROM products WHERE id=? FOR UPDATE',[$id]);
         if (!$p) throw new DomainException('Product not found.');
         $after=(int)$p['stock_qty']+$delta;
         if ($after<0 || $after>1000000) throw new DomainException('Adjustment would put stock outside 0–1,000,000 units.');
         query('UPDATE products SET stock_qty=? WHERE id=?',[$after,$id]);
-        query('INSERT INTO stock_movements(product_id,actor_id,quantity_delta,reason) VALUES(?,?,?,?)',[$id,$user['id'],$delta,$reason]);
+        query('INSERT INTO stock_movements(id,product_id,actor_id,quantity_delta,reason) VALUES(?,?,?,?,?)',[new_key('MOV'),$id,$user['id'],$delta,$reason]);
     });
 }
 
 function open_shift(array $user,array $data): void {
     $opening=parse_money($data['opening']??'','Opening cash');
     transaction(function() use($user,$opening) {
-        lock_operator((int)$user['id']);
-        if (active_shift((int)$user['id'],true)) throw new DomainException('You already have an open shift.');
-        query('INSERT INTO shifts(user_id,opening_cents) VALUES(?,?)',[$user['id'],$opening]);
+        lock_operator($user['id']);
+        if (active_shift($user['id'],true)) throw new DomainException('You already have an open shift.');
+        query('INSERT INTO shifts(id,user_id,opening_cents) VALUES(?,?,?)',[new_key('SHF'),$user['id'],$opening]);
     });
 }
 
 function close_shift(array $user,array $data): void {
     $counted=parse_money($data['counted']??'','Counted cash');
     transaction(function() use($user,$counted) {
-        lock_operator((int)$user['id']);
-        $shift=active_shift((int)$user['id'],true);
+        lock_operator($user['id']);
+        $shift=active_shift($user['id'],true);
         if (!$shift) throw new DomainException('No open shift was found.');
         $expected=expected_cash($shift);
         query('UPDATE shifts SET closed_at=UTC_TIMESTAMP(),expected_cents=?,counted_cents=?,difference_cents=? WHERE id=?',[$expected,$counted,$counted-$expected,$shift['id']]);
@@ -145,7 +145,7 @@ function close_shift(array $user,array $data): void {
 
 function update_user_status(array $user,array $data): void {
     require_admin($user);
-    $id=number_input($data['id']??'','Account');
+    $id=record_key($data['id']??'','USR');
     $status=field($data,'status','Account status',10);
     if (!in_array($status,['active','disabled'],true)) throw new DomainException('Choose active or disabled.');
     if ($id===$user['id']) throw new DomainException('You cannot disable your own account.');
@@ -162,16 +162,16 @@ function update_settings(array $user,array $data): void {
     require_admin($user);
     $name=field($data,'store_name','Store name',100);
     $address=field($data,'address','Store address',180);
-    query('UPDATE settings SET store_name=?,address=? WHERE id=1',[$name,$address]);
+    query('UPDATE settings SET store_name=?,address=? LIMIT 1',[$name,$address]);
 }
 
 function delete_staff(array $user,array $data): void {
     require_admin($user);
     if(($data['confirm']??'')!=='yes') throw new DomainException('Confirm account deletion first.');
-    $id=number_input($data['id']??'','Account');
+    $id=record_key($data['id']??'','USR');
     transaction(function() use($id,$user) {
         $target=one("SELECT id FROM users WHERE id=? AND role='cashier' FOR UPDATE",[$id]);
-        if(!$target || $id===(int)$user['id']) throw new DomainException('Only cashier accounts can be deleted.');
+        if(!$target || $id===$user['id']) throw new DomainException('Only cashier accounts can be deleted.');
         if(active_shift($id)) throw new DomainException('This cashier must close their shift before being deleted.');
         // Keep all sales, shifts, stock movements and saved baskets available for history.
         $history=false;

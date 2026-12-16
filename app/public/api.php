@@ -5,7 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 try {
     $user=require_user();
     if ($_SERVER['REQUEST_METHOD']==='GET') {
-        if (isset($_GET['receipt'])) $result=['receipt'=>sale_receipt($user,number_input($_GET['receipt'],'Receipt'))];
+        if (isset($_GET['receipt'])) $result=['receipt'=>sale_receipt($user,receipt_id($_GET['receipt']))];
         else $result=pos_state($user);
     } elseif ($_SERVER['REQUEST_METHOD']==='POST') {
         $data=json_decode(file_get_contents('php://input'),true,32,JSON_THROW_ON_ERROR);

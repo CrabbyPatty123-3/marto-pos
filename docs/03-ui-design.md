@@ -93,3 +93,7 @@ Transaction tables use sage full-width date header rows with petrol text and a p
 ## Management reports and transactions — 6 December 2026
 
 Management lists reuse the existing labeled rounded selects, Apply filters button and Reset link. Dropdowns wrap into a vertical layout on narrow screens. Dashboard adds period/payment selectors, custom dates and a daily summary using the existing palette/stat cards/tables. Preserve date dividers, receipt links, cashier access restrictions and Store settings. See [document 21](21-management-reports-and-transactions.md).
+
+## Transaction filters and public IDs · 14 December 2026
+
+Transactions uses the Dashboard payment, period and custom-date controls, plus All dates, receipt search, Apply filters and Reset. Keep readable MT receipt numbers and date dividers.

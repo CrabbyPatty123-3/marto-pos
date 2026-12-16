@@ -1,5 +1,8 @@
 # Decisions and open questions
 
+> The approved 005 design replaces numeric keys and retains independent public IDs. Only the receipt sequence remains numeric for display. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
@@ -118,3 +121,7 @@ User requested an upload package after asking what to upload. Prepared a separat
 ## Management reports and transactions — 6 December 2026
 
 User explicitly requested management type dropdowns (except Store settings), date-selectable dashboard sales reports, review before editing, and COMMIT/ROLLBACK with failure/concurrency tests. Implemented minimal PHP/PDO changes after the required review. Engineering defaults: payment Cash/Online, product category/status, category status, movement type and Team role/account status; Monday-start weeks, inclusive custom dates capped at 366 days, latest eight matching receipts but all matching records in report totals. Existing transaction boundaries were retained and strengthened, not replaced. Completed-sale void rules remain undecided/deferred; draft clear and existing returns are audited. No live-store reset, schema migration, dependency or deployment change. [Detailed record](21-management-reports-and-transactions.md).
+
+## Transaction filters and public IDs · 14 December 2026
+
+The user requested unique identifiers and Transactions filters. The implementation adds random public IDs alongside the existing numeric keys to preserve history. Receipt URLs now require those IDs. Other internal references and human-readable MT numbers retain existing formats.

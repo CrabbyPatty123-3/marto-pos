@@ -1,5 +1,8 @@
 # Local setup: MySQL, phpMyAdmin and PHP
 
+> Back up legacy stores and pause writes before running the migration. The current local store is already converted. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.

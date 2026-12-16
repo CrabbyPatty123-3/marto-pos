@@ -25,7 +25,7 @@ _,body=request('api.php');state=json.loads(body);product=next(p for p in state['
 def post(action,extra):return request('api.php',{'action':action,'csrf':state['csrf'],**extra},True)
 basket=state['basket'];status,body=post('basket',{'basket_id':basket['id'],'version':basket['version'],'operation':'add','product_id':product['id']});check(status==200,'Test basket prepared')
 basket=json.loads(body)['basket'];payload={'basket_id':basket['id'],'version':basket['version'],'token':basket['token'],'method':'GCash','reference':'HTTP-ROLLBACK-PROBE','confirmed':True}
-snapshot=f"echo json_encode(tx_snapshot({int(product['id'])},{int(basket['id'])}));"
+snapshot="echo json_encode(tx_snapshot("+json.dumps(product['id'])+","+json.dumps(basket['id'])+"));"
 before=json.loads(sql(snapshot))
 sql('db()->exec("ALTER TABLE payments ADD CONSTRAINT test_http_payment_failure CHECK(reference IS NULL OR reference<>\'HTTP-ROLLBACK-PROBE\')");')
 try:

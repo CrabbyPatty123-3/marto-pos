@@ -1,5 +1,8 @@
 # System requirements
 
+> Require prefixed random primary and foreign keys, independent public IDs and stable MT receipt numbers. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
@@ -117,3 +120,7 @@ ADMIN-02: All management lists except Store settings have allowlisted dropdown f
 ADMIN-03: Admin sales reports support Today, Yesterday, This/Last week, This/Last month and an inclusive custom date range (up to 366 days), using Asia/Manila. Show sales after discounts, count, refunds, net activity, daily rows and matching recent receipts. Online means GCash/Maya recorded manually. Net activity is not profit.
 
 Q-11: Retain and verify atomic checkout, returns and stock adjustments using one PDO transaction/connection, rollback on failure, token-based idempotence and row locks. Demonstrate a failure after deduction and two concurrent checkout requests in marto_test. Completed-sale voids remain deferred.
+
+## Transaction filters and public IDs · 14 December 2026
+
+Transactions combines receipt search with payment and period filters for both roles. Each table has a unique random public_id. Receipt URLs use it and enforce ownership.

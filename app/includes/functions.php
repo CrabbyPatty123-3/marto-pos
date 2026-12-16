@@ -39,6 +39,18 @@ function field(array $data, string $key, string $label, int $max, bool $required
     return $value;
 }
 
+function new_key(string $prefix): string {
+    return $prefix.'-'.strtoupper(bin2hex(random_bytes(16)));
+}
+
+function record_key(mixed $value,string $prefix,bool $allowNew=false): string {
+    if ($allowNew && ($value==='0' || $value==='')) return '';
+    if (!is_string($value) || !preg_match('/^'.$prefix.'-[A-F0-9]{32}$/D',$value)) {
+        throw new DomainException('Invalid record identifier.');
+    }
+    return $value;
+}
+
 function db(): PDO {
     static $pdo = null;
     if ($pdo) return $pdo;
@@ -106,6 +118,8 @@ function check_csrf(array $data): void {
 
 function current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
+    // A pre-migration browser session still contains the former numeric user ID.
+    if (!is_string($_SESSION['user_id']) || !preg_match('/^USR-[A-F0-9]{32}$/D',$_SESSION['user_id'])) {$_SESSION=[];return null;}
     $user=one("SELECT id,name,email,role,status,password_hash FROM users WHERE id=? AND status='active'",[$_SESSION['user_id']]);
     if(!$user || !hash_equals(hash('sha256',$user['password_hash']),$_SESSION['auth_fingerprint']??'')) {forget_presence();$_SESSION=[];return null;}
     unset($user['password_hash']);touch_presence($user);return $user;
@@ -144,10 +158,10 @@ function stamp(string $utc): string {
 
 function receipt_number(int $id): string { return 'MT-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT); }
 
-function settings(): array { return one('SELECT * FROM settings WHERE id=1') ?? ['store_name'=>'marto.','address'=>'Barangay branch · Philippines']; }
+function settings(): array { return one('SELECT * FROM settings LIMIT 1') ?? ['store_name'=>'marto.','address'=>'Barangay branch · Philippines']; }
 
-function active_shift(int $userId, bool $lock = false): ?array {
-    return one('SELECT * FROM shifts WHERE user_id=? AND closed_at IS NULL ORDER BY id DESC LIMIT 1' . ($lock ? ' FOR UPDATE' : ''), [$userId]);
+function active_shift(string $userId, bool $lock = false): ?array {
+    return one('SELECT * FROM shifts WHERE user_id=? AND closed_at IS NULL ORDER BY opened_at DESC LIMIT 1' . ($lock ? ' FOR UPDATE' : ''), [$userId]);
 }
 
 function expected_cash(array $shift): int {
@@ -170,11 +184,11 @@ function touch_presence(array $user): void {
 function team_status(array $user): array {
     require_admin($user);
     $rows=query("SELECT u.id,u.name,u.email,u.role,u.status,
-        EXISTS(SELECT 1 FROM user_presence p WHERE p.user_id=u.id AND p.last_seen>? AND p.auth_fingerprint=SHA2(u.password_hash,256)) AND u.status='active' AS online
+        EXISTS(SELECT 1 FROM user_presence p WHERE p.user_id=u.id AND p.last_seen>? AND BINARY p.auth_fingerprint=BINARY SHA2(u.password_hash,256)) AND u.status='active' AS online
         FROM users u WHERE NOT EXISTS(SELECT 1 FROM retired_users r WHERE r.user_id=u.id)
         ORDER BY u.status='pending' DESC,u.id",[time()-90])->fetchAll();
     foreach($rows as &$row) {
-        $shift=active_shift((int)$row['id']);
+        $shift=active_shift($row['id']);
         $row['drawer']=$shift?'Open · '.money(expected_cash($shift)).' expected':'Closed';
     }
     unset($row);
@@ -224,11 +238,23 @@ function report_range(array $input,?DateTimeImmutable $now=null): array {
         'end'=>$until->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s')];
 }
 
+function payment_filters(): array {
+    return ['all'=>'All payments','cash'=>'Cash','online'=>'Online (GCash / Maya)'];
+}
+
+function sale_payment_clause(string $payment): string {
+    return match($payment) {
+        'cash'=>" AND p.method='Cash'",
+        'online'=>" AND p.method IN ('GCash','Maya')",
+        'all'=>'',
+    };
+}
+
 function sales_report(array $range,string $payment): array {
-    $payment=filter_choice(['payment'=>$payment],'payment',['all'=>'All','cash'=>'Cash','online'=>'Online']);
+    $payment=filter_choice(['payment'=>$payment],'payment',payment_filters());
     // A short read transaction keeps the totals, daily rows and receipts on one snapshot.
     return transaction(function() use($range,$payment) {
-        $saleMethod=match($payment) {'cash'=>" AND p.method='Cash'",'online'=>" AND p.method IN ('GCash','Maya')",default=>''};
+        $saleMethod=sale_payment_clause($payment);
         $refundMethod=match($payment) {'cash'=>" AND method='Cash'",'online'=>" AND method IN ('GCash','Maya')",default=>''};
         $params=[$range['start'],$range['end']];
         $sales=query("SELECT DATE(DATE_ADD(s.created_at,INTERVAL 8 HOUR)) AS day,COUNT(*) AS count,SUM(s.total_cents) AS sales FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.created_at>=? AND s.created_at<?$saleMethod GROUP BY day",$params)->fetchAll();
@@ -240,7 +266,7 @@ function sales_report(array $range,string $payment): array {
             $days[$row['day']]['refunds']=(int)$row['refunds'];
         }
         krsort($days);
-        $recent=query("SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.created_at>=? AND s.created_at<?$saleMethod ORDER BY s.created_at DESC,s.id DESC LIMIT 8",$params)->fetchAll();
+        $recent=query("SELECT s.*,p.method FROM sales s JOIN payments p ON p.sale_id=s.id WHERE s.created_at>=? AND s.created_at<?$saleMethod ORDER BY s.created_at DESC,s.receipt_no DESC LIMIT 8",$params)->fetchAll();
         return ['days'=>$days,'count'=>array_sum(array_column($days,'count')),'sales'=>array_sum(array_column($days,'sales')),'refunds'=>array_sum(array_column($days,'refunds')),'recent'=>$recent];
     });
 }

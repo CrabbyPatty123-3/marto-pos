@@ -1,5 +1,8 @@
 # Database design proposal
 
+> Migration 005 supersedes the earlier numeric key design. All related keys now share the parent prefix and ASCII CHAR(36) type. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
@@ -94,3 +97,7 @@ Demonstrate at least one real JOIN in a screen, not only a query screenshot. Sug
 Migration `003-staff-presence.sql` adds `user_presence` and `retired_users`, for 16 tables in total. It does not alter or clear existing rows. Presence uses a SHA-256 session identifier (never the actual cookie), user ID, password fingerprint and last heartbeat time. Rows older than 90 seconds are offline and may be removed. Logout removes only the current session's presence. Disabled accounts always appear offline; password changes invalidate old presence fingerprints.
 
 Deleting unused staff physically deletes the user and any empty active basket. Where shifts, sales, refunds, stock movements or nonempty/historical baskets reference the user, retain the user row, disable access, replace its password with an unrecoverable random value and add a `retired_users` row. Team excludes these rows. Existing foreign keys, receipts, snapshots and audit joins are unchanged. The retained email remains reserved; this is access removal, not erasure of audit data. Admin accounts and staff with open shifts cannot be deleted.
+
+## Transaction filters and public IDs · 14 December 2026
+
+All 16 tables now start with public_id, a unique, non-null, 32-digit lowercase hexadecimal string from 16 random bytes. Internal keys and foreign keys remain intact. See [migration 004](../database/migrations/004-public-ids.sql).

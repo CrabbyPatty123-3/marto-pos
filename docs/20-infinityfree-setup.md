@@ -1,5 +1,8 @@
 # InfinityFree test-site setup
 
+> For an existing 004 store use the two-stage upgrade below. Fresh installation instructions apply only to empty databases. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 Prepared **5 December 2026**. This is a separate hosted testing option. The local PHP/MySQL project, existing accounts and store records remain unchanged. No website has been uploaded or hosting account configured by this preparation.
 
 ## Files to use
@@ -128,3 +131,7 @@ On updates, back up the hosted database and configured `private/config/hosting.p
 - [Provider file-size limits](https://forum.infinityfree.com/t/php-configuration/78148)
 
 - [Provider browser-security behavior](https://forum.infinityfree.com/t/browser-security-system-features-and-limitations/49353)
+
+## Transaction filters and public IDs · 14 December 2026
+
+For an existing hosted installation see [document 22](22-transaction-filters-and-ids.md) for the one-time migration and update ZIP. Preserve hosting.php and existing records. Hosted MariaDB compatibility remains unverified.

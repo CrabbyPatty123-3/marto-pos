@@ -32,7 +32,7 @@ async function request(url, data) {
 }
 
 function art(p) {
-  return Number(p.has_photo) ? `<img class="product-photo" src="product-photo.php?id=${Number(p.id)}" alt="" loading="lazy">` : '';
+  return Number(p.has_photo) ? `<img class="product-photo" src="product-photo.php?id=${p.id}" alt="" loading="lazy">` : '';
 }
 
 // If a saved photo becomes unavailable, keep the same blank area without a broken-image icon.
@@ -86,7 +86,7 @@ function renderProducts() {
   }
   $('#results-count').textContent=`${products.length} ${products.length===1?'product':'products'}${search?' found':' in the catalog'}`;
   $('#products').innerHTML=products.length?products.map(p=>{
-    const quantity=state.basket.items.find(i=>i.id===Number(p.id))?.qty || 0;
+    const quantity=state.basket.items.find(i=>i.id===p.id)?.qty || 0;
     return `<button type="button" class="product" data-add="${p.id}" ${!Number(p.stock_qty)||busy?'disabled':''} aria-label="Add ${esc(p.name)}, ${peso(p.price_cents)}, ${p.stock_qty} available"><span class="product-art">${art(p)}${Number(p.stock_qty)<=Number(p.low_stock)?`<span class="stock-warning">${Number(p.stock_qty)===0?'Sold out':'Low stock'}</span>`:''}${quantity?`<span class="in-cart">${quantity}</span>`:''}</span><span class="product-info"><span class="product-name">${esc(p.name)}</span><span class="product-size">${esc(p.unit_label)}</span><span class="product-bottom"><span class="price">${peso(p.price_cents)}</span><span class="stock-count" aria-label="${Number(p.stock_qty)} units in stock" title="Units in stock">${Number(p.stock_qty)}</span></span></span></button>`;
   }).join(''):(state.products.length?'<div class="empty full-grid">No matching products.<br>Try another name or SKU.</div>':`<div class="empty full-grid">Your catalog is empty.<br>${state.user.role==='admin'?'<a href="index.php?page=product_edit">Add your first product</a>':'Ask the administrator to add products.'}</div>`);
   if(focused)$(focused)?.focus({preventScroll:true});
@@ -169,7 +169,7 @@ function receiptMarkup(s) {
 
 function showReceipt(receipt,completed=false) {
   currentReceipt=receipt;
-  showModal(completed?'Sale complete':'Receipt preview',receiptMarkup(receipt)+`<p class="notice">Saved in transaction history. <a href="index.php?page=receipt&id=${receipt.id}">Open receipt details</a></p>`,`<button type="button" class="icon-button" data-print aria-label="Print receipt">${svg('M6 9V3h12v6 M6 18H3V9h18v9h-3 M6 14h12v7H6z')}</button><button type="button" class="icon-button" data-download="${receipt.id}" aria-label="Download receipt as image">${downloadIcon}</button>`);
+  showModal(completed?'Sale complete':'Receipt preview',receiptMarkup(receipt)+`<p class="notice">Saved in transaction history. <a href="index.php?page=receipt&id=${receipt.public_id}">Open receipt details</a></p>`,`<button type="button" class="icon-button" data-print aria-label="Print receipt">${svg('M6 9V3h12v6 M6 18H3V9h18v9h-3 M6 14h12v7H6z')}</button><button type="button" class="icon-button" data-download="${receipt.public_id}" aria-label="Download receipt as image">${downloadIcon}</button>`);
 }
 
 async function openReceipt(id) {try{const r=await request(`api.php?receipt=${encodeURIComponent(id)}`);showReceipt(r.receipt);}catch(error){toast(error.message);}}
@@ -202,17 +202,17 @@ document.addEventListener('click',event=>{
   if(button.hasAttribute('data-reload'))return loadState();
   if(button.hasAttribute('data-help'))return showModal('Keyboard shortcuts','<div class="shortcut-list"><span>Search products</span><kbd>/</kbd><span>Add first available result</span><kbd>Enter in search</kbd><span>Review cash payment</span><kbd>Enter in cash</kbd><span>Confirm reviewed payment</span><kbd>Enter</kbd><span>Close dialog</span><kbd>Esc</kbd></div>');
   if(button.dataset.restock) {
-    showModal('Add stock',`<p class="modal-copy">${esc(button.dataset.name)}</p><form method="post" action="index.php?page=inventory"><input type="hidden" name="action" value="stock"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="product_id" value="${Number(button.dataset.restock)}"><input type="hidden" name="direction" value="add"><label class="form-field">Quantity<input name="quantity" type="number" min="1" max="1000000" required></label><label class="form-field">Reason<input name="reason" maxlength="180" placeholder="e.g. Delivery" required></label><div class="modal-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary" type="submit">Add stock</button></div></form>`);
+    showModal('Add stock',`<p class="modal-copy">${esc(button.dataset.name)}</p><form method="post" action="index.php?page=inventory"><input type="hidden" name="action" value="stock"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="product_id" value="${button.dataset.restock}"><input type="hidden" name="direction" value="add"><label class="form-field">Quantity<input name="quantity" type="number" min="1" max="1000000" required></label><label class="form-field">Reason<input name="reason" maxlength="180" placeholder="e.g. Delivery" required></label><div class="modal-actions"><button type="button" class="secondary" data-close>Cancel</button><button class="primary" type="submit">Add stock</button></div></form>`);
     $('#modal [name="quantity"]').focus();return;
   }
   if(button.dataset.deleteStaff) {
-    showModal('Delete staff account?',`<p class="modal-copy">Delete access for <strong>${esc(button.dataset.name)}</strong>? This removes the account from Team. Existing sales, shift records and saved baskets remain in history. An open shift must be closed first.</p><form method="post" action="index.php?page=users"><input type="hidden" name="action" value="delete_staff"><input type="hidden" name="id" value="${Number(button.dataset.deleteStaff)}"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="confirm" value="yes"><div class="modal-actions"><button type="button" class="secondary" data-close>Keep account</button><button class="danger" type="submit">Delete staff account</button></div></form>`);return;
+    showModal('Delete staff account?',`<p class="modal-copy">Delete access for <strong>${esc(button.dataset.name)}</strong>? This removes the account from Team. Existing sales, shift records and saved baskets remain in history. An open shift must be closed first.</p><form method="post" action="index.php?page=users"><input type="hidden" name="action" value="delete_staff"><input type="hidden" name="id" value="${button.dataset.deleteStaff}"><input type="hidden" name="csrf" value="${esc(document.body.dataset.csrf)}"><input type="hidden" name="confirm" value="yes"><div class="modal-actions"><button type="button" class="secondary" data-close>Keep account</button><button class="danger" type="submit">Delete staff account</button></div></form>`);return;
   }
   if(button.hasAttribute('data-confirm-sale') && pendingCheckout) {const payment=pendingCheckout;closeModal();return mutate('checkout',payment);}
   if(!state)return;
   if(button.hasAttribute('data-category')){category=button.dataset.category;render();return;}
-  if(button.dataset.add)return mutate('basket',{operation:'add',product_id:Number(button.dataset.add)});
-  if(button.dataset.product)return mutate('basket',{operation:button.dataset.operation,product_id:Number(button.dataset.product)});
+  if(button.dataset.add)return mutate('basket',{operation:'add',product_id:button.dataset.add});
+  if(button.dataset.product)return mutate('basket',{operation:button.dataset.operation,product_id:button.dataset.product});
   if(button.hasAttribute('data-review-prices'))return mutate('basket',{operation:'review_prices'});
   if(button.dataset.method){paymentMethod=button.dataset.method;renderPayment();$(`[data-method="${paymentMethod}"]`).focus();return;}
   if(button.dataset.cash){cash=button.dataset.cash==='exact'?(Math.max(0,totals().total)/100).toFixed(2):button.dataset.cash;$('#cash').value=cash;updatePayment();return;}
@@ -238,7 +238,7 @@ document.addEventListener('keydown',event=>{
   if(!state||$('#modal').open||event.metaKey||event.ctrlKey||event.altKey)return;
   const typing=['INPUT','SELECT','TEXTAREA'].includes(event.target.tagName);
   if(event.key==='/'&&!typing){event.preventDefault();$('#search').focus();$('#search').select();}
-  else if(event.key==='Enter'&&event.target.id==='search'){event.preventDefault();const p=filteredProducts().find(p=>Number(p.stock_qty)>0);if(p)mutate('basket',{operation:'add',product_id:Number(p.id)});}
+  else if(event.key==='Enter'&&event.target.id==='search'){event.preventDefault();const p=filteredProducts().find(p=>Number(p.stock_qty)>0);if(p)mutate('basket',{operation:'add',product_id:p.id});}
   else if(event.key==='Enter'&&event.target.id==='cash'){event.preventDefault();confirmCheckout();}
 });
 $('#modal')?.addEventListener('cancel',event=>{event.preventDefault();closeModal();});
@@ -251,7 +251,7 @@ async function heartbeat() {
     const result=await request('api.php?heartbeat=1',{action:'heartbeat',csrf:document.body.dataset.csrf,team:document.body.dataset.page==='users'});
     if(result.team) {
       document.querySelectorAll('[data-team-user]').forEach(row=>{
-        const staff=result.team.find(u=>Number(u.id)===Number(row.dataset.teamUser));
+        const staff=result.team.find(u=>u.id===row.dataset.teamUser);
         if(!staff) {row.remove();return;}
         const presence=row.querySelector('[data-presence]');
         presence.textContent=Number(staff.online)?'Online':'Offline';

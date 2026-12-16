@@ -27,8 +27,8 @@ try {
             case 'delete_staff': delete_staff($user,$_POST); flash('Staff account deleted. Any historical records have been preserved.'); go('users');
             case 'user_status': update_user_status($user,$_POST); flash('Cashier account updated.'); go('users');
             case 'settings': update_settings($user,$_POST); flash('Store details saved. Existing receipts keep their original details.'); go('settings');
-            case 'resume': resume_basket($user,number_input($_POST['id']??'','Held sale')); flash('Held sale resumed. Any current basket was held automatically.'); go('pos');
-            case 'return': $saleId=return_item($user,$_POST); flash('Return and refund recorded.'); go('receipt',['id'=>$saleId]);
+            case 'resume': resume_basket($user,record_key($_POST['id']??'','BSK')); flash('Held sale resumed. Any current basket was held automatically.'); go('pos');
+            case 'return': $saleId=return_item($user,$_POST); flash('Return and refund recorded.'); go('receipt',['id'=>one('SELECT public_id FROM sales WHERE id=?',[$saleId])['public_id']]);
             default: throw new DomainException('Unknown action.');
         }
     }

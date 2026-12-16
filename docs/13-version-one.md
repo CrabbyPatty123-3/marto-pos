@@ -1,5 +1,8 @@
 # Version one — build, run and review
 
+> Use matching 005 PHP and database versions. Existing stores need a backed-up migration before serving the updated code. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 Built 24 November 2026 (Asia/Manila). This is the current implementation record. Earlier proposal sections remain useful design history; this document resolves the defaults used in v1. The instructor PDF is assignment source material, not an instruction to change the computer.
 
 > **Current plan — 27 November 2026:** Local operation is selected. Start with [Local quick start](17-local-quick-start.md). Cloud hosting is deferred. The original verification and review-data descriptions below are dated baseline evidence.
@@ -86,3 +89,7 @@ Sample products and test transactions were cleared at the user's explicit reques
 ## Management reports and transactions — 6 December 2026
 
 Dashboard now supports selectable date/payment sales reports and daily summaries; management lists have type filters except Store settings. Existing sale/refund/stock transactions are strengthened and verified with concurrent independent requests and a measurable rollback demonstration. No migration required. See [document 21](21-management-reports-and-transactions.md) for usage, code, tests and professor demonstration commands.
+
+## Transaction filters and public IDs · 14 December 2026
+
+For an existing install, pause writes, back up and run php scripts/migrate.php before serving the new code. Fresh SQL and installer already include public_id. See [document 22](22-transaction-filters-and-ids.md).

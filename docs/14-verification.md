@@ -1,5 +1,8 @@
 # V1 verification record
 
+> The 14 December 2026 verification covers 261 regression and workflow checks plus populated migrations and fresh imports. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 Executed **24 November 2026**, Asia/Manila, on macOS with PHP **8.2.4** and actual MySQL **9.5.0**. This record reports observed results, not teacher approval or production certification.
@@ -117,3 +120,7 @@ Independent PHP/PDO workers verified one winner for the last unit and one receip
 [Detailed evidence](management-transactions-verification-2026-12-06.txt), [implementation audit and manual demo](21-management-reports-and-transactions.md). These are focused tests, not production load testing or live hosting verification.
 
 Read-only before/after hashes matched for all 13 local business/account/photo tables. The temporary test server was stopped after verification; the normal local website remains running.
+
+## Transaction filters and public IDs · 14 December 2026
+
+Passed 114 existing database checks, 14 identifier/filter checks, fresh SQL import and 41 browser checks. The corrected migration preserved all previous field values across 16 populated-schema tables in marto_test. [Details and limits](22-transaction-filters-and-ids.md).

@@ -33,7 +33,7 @@ query('UPDATE returns SET created_at=? WHERE request_token=?',['2020-01-04 02:00
 $r=sales_report(report_range(['period'=>'custom','from'=>'2020-01-04','to'=>'2020-01-04']),'all');tx_check($r['count']===0&&$r['refunds']===1000&&$r['days']['2020-01-04']['sales']===0,'Refund-only day appears with negative net activity');
 // Stable named records for browser filters; no real credentials or data.
 query("UPDATE users SET name='Report Admin',email='report-admin@marto.test',password_hash=? WHERE id=?",[password_hash('IsolatedReportTest!Only',PASSWORD_DEFAULT),$a['id']]);
-save_category($a,['name'=>'Filter inactive category']);$cat=(int)db()->lastInsertId();
+save_category($a,['name'=>'Filter inactive category']);$cat=one("SELECT id FROM categories WHERE name='Filter inactive category'")['id'];
 save_product($a,['name'=>'Filter inactive item','sku'=>'FILTER-INACTIVE','unit_label'=>'piece','price'=>'1','category_id'=>$cat,'low_stock'=>1]);
 $_GET=['category'=>(string)$cat,'status'=>'inactive','q'=>'Filter'];ob_start();render_products();$html=ob_get_clean();
 tx_check(str_contains($html,'Filter inactive item')&&!str_contains($html,'Transaction test product'),'Product search combines category and status');

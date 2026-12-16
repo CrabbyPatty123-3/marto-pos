@@ -1,5 +1,8 @@
 # Testing and acceptance
 
+> Run tests/run-management.sh against marto_test and check prefixed keys, duplicate rejection and all 19 relationships. Compare a populated copy before and after migration. See the [005 upgrade guide](23-prefixed-keys.md).
+
+
 > **Current plan — 27 November 2026:** Local PHP + MySQL + phpMyAdmin on this computer is the selected school/demo setup. Cloud hosting is deferred. Start with [the local quick-start guide](17-local-quick-start.md). Earlier hosting notes are optional reference material; private-password protections remain in effect.
 
 > **V1 update — 24 November 2026:** The first PHP/MySQL app is now implemented. Read [the current build guide](13-version-one.md) and [executed verification](14-verification.md). Proposal, “not implemented,” “not run,” and stopped-service statements below describe the earlier planning/audit baseline unless individually updated; they are not the current runtime status.
@@ -99,3 +102,7 @@ Passed 7 config, 17 temporary Apache/HTTPS and 5 isolated fresh-import checks, p
 ## Management reports and transactions — 6 December 2026
 
 Passed 158 focused checks, including concurrent independent PDO checkout requests, a measured stock deduction followed by rollback, refund/adjustment failures, report boundaries/payment totals, management dropdowns and Admin-only access. The professor demo is `tests/rollback-demo.php`; `tests/run-management.sh` resets marto_test and runs database coverage. Optional browser/HTTP tests require the isolated server. [Commands, limits and evidence](21-management-reports-and-transactions.md).
+
+## Transaction filters and public IDs · 14 December 2026
+
+Run tests/run-management.sh only in the disposable environment. It now includes tests/public-ids.php. Check receipt lookup, PNG download, returns, cashier isolation and Manila midnight. See [results](22-transaction-filters-and-ids.md).

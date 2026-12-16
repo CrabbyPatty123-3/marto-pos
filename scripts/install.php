@@ -17,15 +17,16 @@ if(production()) {
 db()->exec(file_get_contents(__DIR__.'/../database/schema.sql'));
 transaction(function () use($accounts) {
     foreach ($accounts as $u) {
-        query("INSERT INTO users(name,email,password_hash,role,status) VALUES(?,?,?,?,'active')",[$u[0],$u[1],password_hash($u[2],PASSWORD_DEFAULT),$u[3]]);
+        $userId=new_key('USR'); query("INSERT INTO users(id,name,email,password_hash,role,status) VALUES(?,?,?,?,?,'active')",[$userId,$u[0],$u[1],password_hash($u[2],PASSWORD_DEFAULT),$u[3]]);
+        if ($u[3]==='admin') $adminId=$userId;
     }
-    query('INSERT INTO settings VALUES(1,?,?)',['marto. neighborhood store','Barangay San Antonio · Philippines']);
+    query('INSERT INTO settings(id,store_name,address) VALUES(?,?,?)',[new_key('SET'),'marto. neighborhood store','Barangay San Antonio · Philippines']);
     $categories=[];
     foreach (json_decode(file_get_contents(__DIR__.'/../database/seed-products.json'),true) as $p) {
-        if (!isset($categories[$p['category']])) { query('INSERT INTO categories(name) VALUES(?)',[$p['category']]); $categories[$p['category']]=(int)db()->lastInsertId(); }
-        query('INSERT INTO products(category_id,sku,name,unit_label,price_cents,stock_qty,art_kind,art_color,art_label) VALUES(?,?,?,?,?,?,?,?,?)',[$categories[$p['category']],$p['id'],$p['name'],$p['size'],$p['price'],$p['stock'],$p['kind'],$p['color'],$p['label']]);
-        $id=(int)db()->lastInsertId();
-        if ($p['stock']) query('INSERT INTO stock_movements(product_id,actor_id,quantity_delta,reason) VALUES(?,1,?,?)',[$id,$p['stock'],'Sample opening stock']);
+        if (!isset($categories[$p['category']])) { $categoryId=new_key('CAT'); query('INSERT INTO categories(id,name) VALUES(?,?)',[$categoryId,$p['category']]); $categories[$p['category']]=$categoryId; }
+        $id=new_key('PRD'); query('INSERT INTO products(id,category_id,sku,name,unit_label,price_cents,stock_qty,art_kind,art_color,art_label) VALUES(?,?,?,?,?,?,?,?,?,?)',[$id,$categories[$p['category']],$p['id'],$p['name'],$p['size'],$p['price'],$p['stock'],$p['kind'],$p['color'],$p['label']]);
+
+        if ($p['stock']) query('INSERT INTO stock_movements(id,product_id,actor_id,quantity_delta,reason) VALUES(?,?,?,?,?)',[new_key('MOV'),$id,$adminId,$p['stock'],'Sample opening stock']);
     }
 });
 echo "Installed 12 sample products, four categories and private application accounts. No sales were fabricated.\n";

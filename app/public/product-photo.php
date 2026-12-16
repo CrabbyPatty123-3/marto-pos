@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once __DIR__.'/../includes/bootstrap.php';
 try {
     require_user();
-    $id=number_input($_GET['id']??'','Product');
+    $id=record_key($_GET['id']??'','PRD');
     $photo=one('SELECT image_data FROM product_photos WHERE product_id=?',[$id]);
     if (!$photo) { http_response_code(404);exit; }
     session_write_close();

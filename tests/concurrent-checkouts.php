@@ -1,6 +1,6 @@
 <?php
 require __DIR__.'/transaction-support.php';
-function race(array $jobs,int $product): array {
+function race(array $jobs,string $product): array {
     $workers=[];
     // Hold the contested row until both independent PHP/PDO workers are ready.
     db()->beginTransaction(); query('SELECT id FROM products WHERE id=? FOR UPDATE',[$product]);

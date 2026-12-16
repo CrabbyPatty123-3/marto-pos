@@ -34,7 +34,7 @@ a,c,anon=client(),client(),client()
 at=login(a,'admin@marto.test','IsolatedAdminTest!Only');ct=login(c,'cashier@marto.test','IsolatedCashierTest!Only')
 if not json.loads(fetch(a,'api.php')[1])['shift']:
     fetch(a,'index.php?page=shifts',urllib.parse.urlencode(dict(action='open_shift',opening='0',csrf=at)).encode())
-fields=dict(action='save_product',id='0',name='Photo test product',sku='PHOTO-TEST',unit_label='piece',price='10.00',category_id='1',low_stock='5',active='1',csrf=at)
+fields=dict(action='save_product',id='0',name='Photo test product',sku='PHOTO-TEST',unit_label='piece',price='10.00',category_id=json.loads(fetch(a,'api.php')[1])['products'][0]['category_id'],low_stock='5',active='1',csrf=at)
 def save(file=None,changes=None,who=a):
     data=fields.copy();data.update(changes or {})
     body,headers=multipart(data,file)

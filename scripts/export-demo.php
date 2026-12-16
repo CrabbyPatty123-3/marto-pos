@@ -6,6 +6,7 @@ if((int)one('SELECT COUNT(*) n FROM sales')['n'] || (int)one('SELECT COUNT(*) n 
 $sql="-- marto. v1 clean sample export. Import into an EMPTY MySQL database.\n-- No local server credentials; all exported accounts are disabled with unrecoverable random passwords.\n".file_get_contents(__DIR__.'/../database/schema.sql')."\nSET time_zone = '+00:00';\nSTART TRANSACTION;\n";
 foreach(['users','categories','products','settings','stock_movements'] as $table) {
     foreach(query('SELECT * FROM `'.$table.'` ORDER BY id')->fetchAll() as $row){
+        unset($row['public_id']); // Generate fresh identifiers on each import.
         if($table==='users'){$row['password_hash']=password_hash(bin2hex(random_bytes(32)),PASSWORD_DEFAULT);$row['status']='disabled';}
         $values=array_map(fn($v)=>$v===null?'NULL':db()->quote((string)$v),array_values($row));
         $sql.='INSERT INTO `'.$table.'` (`'.implode('`,`',array_keys($row)).'`) VALUES ('.implode(',',$values).");\n";

@@ -3,7 +3,7 @@ declare(strict_types=1);
 require __DIR__.'/../includes/bootstrap.php';
 try {
     $user=require_user();
-    $sale=sale_receipt($user,number_input($_GET['id']??'','Receipt'));
+    $sale=sale_receipt($user,receipt_id($_GET['id']??null));
     if (!extension_loaded('gd')) throw new RuntimeException('The GD extension is required for PNG receipt export.');
     $lines=[];
     $add=function(string $text='') use (&$lines): void {
